@@ -66,6 +66,16 @@ function qty(float|int|string|null $val): string
     return floor($n) == $n ? number_format($n, 0) : rtrim(rtrim(number_format($n, 3), '0'), '.');
 }
 
+function platform_action_badge(string $action): string
+{
+    return match (true) {
+        str_contains($action, 'subscription') => 'badge-amber',
+        str_contains($action, 'user.role') => 'badge-slate',
+        str_contains($action, 'user.status') => 'badge-red',
+        default => 'badge-blue',
+    };
+}
+
 function bs_date(?string $date = null, string $style = 'short'): string
 {
     return BsDate::format($date, $style);

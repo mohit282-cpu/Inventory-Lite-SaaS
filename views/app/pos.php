@@ -43,7 +43,7 @@ $cur = $biz['currency'] ?? 'NPR';
                 data-unit="<?= e($p['unit']) ?>"
                 <?= $out ? 'disabled' : '' ?>>
           <div class="flex items-start justify-between gap-1 mb-2">
-            <span class="text-[10px] font-mono text-slate-400 truncate"><?= e($p['sku']) ?></span>
+            <span class="text-[11px] font-mono font-medium text-slate-600 truncate"><?= e($p['sku']) ?></span>
             <span class="badge <?= (float) $p['stock_quantity'] <= (float) $p['low_stock_threshold'] ? 'badge-red' : 'badge-green' ?>">
               <?= qty($p['stock_quantity']) ?> <?= e($p['unit']) ?>
             </span>
@@ -85,7 +85,7 @@ $cur = $biz['currency'] ?? 'NPR';
     <div class="mt-3 pt-3 border-t border-slate-200 space-y-2 text-sm">
       <div class="flex justify-between text-slate-600">
         <span>Subtotal</span>
-        <span id="sumSubtotal" class="font-medium">Rs. 0.00</span>
+        <span id="sumSubtotal" class="font-medium">—</span>
       </div>
       <div class="flex items-center justify-between gap-2">
         <span class="text-slate-600">Discount</span>
@@ -102,7 +102,7 @@ $cur = $biz['currency'] ?? 'NPR';
           <input id="vatToggle" type="checkbox" <?= $vatDefault ? 'checked' : '' ?> class="rounded border-slate-300 text-blue-600">
           <span>VAT (<?= $vatRate ?>%)</span>
         </label>
-        <span id="sumVat" class="font-medium">Rs. 0.00</span>
+        <span id="sumVat" class="font-medium">—</span>
       </div>
       <div class="flex justify-between text-lg font-extrabold text-slate-900 pt-2 border-t border-slate-200">
         <span>Grand Total</span>
@@ -131,7 +131,7 @@ $cur = $biz['currency'] ?? 'NPR';
         </div>
         <div>
           <label class="label" id="balLabel">Change / Due</label>
-          <div id="balDisplay" class="input bg-slate-50 text-sm text-right font-semibold text-slate-700">Rs. 0.00</div>
+          <div id="balDisplay" class="input bg-slate-50 text-sm text-right font-semibold text-slate-700">—</div>
         </div>
       </div>
       <div>
@@ -221,8 +221,9 @@ $cur = $biz['currency'] ?? 'NPR';
 
   function updateSummary() {
     const { subtotal, vat, total } = calcTotals();
-    document.getElementById('sumSubtotal').textContent = fmt(subtotal);
-    document.getElementById('sumVat').textContent = fmt(vat);
+    const hasItems = cart.length > 0;
+    document.getElementById('sumSubtotal').textContent = hasItems ? fmt(subtotal) : '—';
+    document.getElementById('sumVat').textContent = hasItems && vat > 0 ? fmt(vat) : '—';
     document.getElementById('sumTotal').textContent = fmt(total);
 
     if (methodEl.value === 'full_udhaar') {
@@ -235,7 +236,11 @@ $cur = $biz['currency'] ?? 'NPR';
     const paidRaw = paidEl.value === '' ? (methodEl.value === 'credit' ? 0 : total) : Math.max(0, Number(paidEl.value));
     const balLabel = document.getElementById('balLabel');
     const balDisplay = document.getElementById('balDisplay');
-    if (paidRaw >= total) {
+    if (!hasItems) {
+      balLabel.textContent = 'Change / Due';
+      balDisplay.textContent = '—';
+      balDisplay.className = 'input bg-slate-50 text-sm text-right font-semibold text-slate-700';
+    } else if (paidRaw >= total) {
       balLabel.textContent = 'Change Return';
       balDisplay.textContent = fmt(paidRaw - total);
       balDisplay.className = 'input bg-green-50 text-sm text-right font-semibold text-green-700';

@@ -7,6 +7,8 @@ $user = Auth::user();
 $biz = Auth::business();
 $memberships = Auth::memberships();
 $role = Auth::role();
+$isPlatformAdmin = Auth::isPlatformAdmin();
+$impersonating = Auth::isImpersonating();
 $flashes = consume_flashes();
 
 $navGroups = [
@@ -60,6 +62,17 @@ $navGroups = [
         ],
     ],
 ];
+    if ($isPlatformAdmin) {
+        array_unshift($navGroups, [
+            'label' => 'PLATFORM',
+            'items' => [
+                ['label' => 'Platform Dashboard', 'href' => '/admin/dashboard', 'icon' => 'shield-check', 'exact' => true],
+                ['label' => 'Tenants', 'href' => '/admin/tenants', 'icon' => 'building-2'],
+                ['label' => 'Users', 'href' => '/admin/users', 'icon' => 'users'],
+                ['label' => 'Audit Trail', 'href' => '/admin/actions', 'icon' => 'scroll-text'],
+            ],
+        ]);
+    }
 ?>
 <!DOCTYPE html>
 <html lang="<?= e($lang) ?>">
@@ -69,7 +82,7 @@ $navGroups = [
   <title><?= e($title ?? 'Inventory Lite') ?></title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Devanagari:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Noto+Sans+Devanagari:wght@400;500;600;700&display=swap" rel="stylesheet">
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
@@ -86,7 +99,7 @@ $navGroups = [
         </div>
         <div class="leading-tight">
           <div class="font-bold text-slate-900 text-sm tracking-tight">Inventory Lite</div>
-          <div class="text-[10px] font-medium text-blue-600 uppercase tracking-wider">Nepal SaaS · PHP</div>
+          <div class="text-[11px] font-semibold text-blue-700 uppercase tracking-wider">Nepal SaaS · PHP</div>
         </div>
       </a>
     </div>
@@ -111,7 +124,7 @@ $navGroups = [
           </div>
           <div class="min-w-0">
             <div class="text-xs font-semibold text-slate-900 truncate"><?= e($biz['name'] ?? 'Business') ?></div>
-            <div class="text-[11px] text-slate-500 capitalize"><?= e($role) ?> · <?= e($biz['tax_registration_type'] ?? 'NONE') ?></div>
+            <div class="text-xs text-slate-600 capitalize"><?= e($role) ?> · <?= e($biz['tax_registration_type'] ?? 'NONE') ?></div>
           </div>
         </div>
       <?php endif; ?>
@@ -121,7 +134,7 @@ $navGroups = [
     <nav class="flex-1 overflow-y-auto px-3 py-3 space-y-4">
       <?php foreach ($navGroups as $group): ?>
         <div>
-          <div class="px-2.5 mb-1.5 text-[10px] font-semibold tracking-wider text-slate-400 uppercase"><?= e($group['label']) ?></div>
+          <div class="px-2.5 mb-1.5 text-[11px] font-semibold tracking-wider text-slate-600 uppercase"><?= e($group['label']) ?></div>
           <div class="space-y-0.5">
             <?php foreach ($group['items'] as $item): ?>
               <?php if (isset($item['roles']) && !in_array($role, $item['roles'], true)) continue; ?>
@@ -142,7 +155,10 @@ $navGroups = [
       <div class="flex items-center justify-between gap-2 px-2 py-1.5">
         <div class="min-w-0">
           <div class="text-xs font-semibold text-slate-800 truncate"><?= e($user['name'] ?? '') ?></div>
-          <div class="text-[11px] text-slate-500 truncate"><?= e($user['email'] ?? '') ?></div>
+          <div class="text-xs text-slate-600 truncate"><?= e($user['email'] ?? '') ?></div>
+          <?php if ($isPlatformAdmin): ?>
+            <div class="text-[10px] font-semibold text-blue-600">Platform Admin</div>
+          <?php endif; ?>
         </div>
         <form method="POST" action="<?= url('/auth/logout') ?>">
           <?= \App\Core\Csrf::field() ?>
@@ -167,7 +183,7 @@ $navGroups = [
       <nav class="flex-1 overflow-y-auto p-3 space-y-4">
         <?php foreach ($navGroups as $group): ?>
           <div>
-            <div class="px-2 mb-1 text-[10px] font-semibold tracking-wider text-slate-400 uppercase"><?= e($group['label']) ?></div>
+            <div class="px-2 mb-1 text-[11px] font-semibold tracking-wider text-slate-600 uppercase"><?= e($group['label']) ?></div>
             <?php foreach ($group['items'] as $item): ?>
               <?php if (isset($item['roles']) && !in_array($role, $item['roles'], true)) continue; ?>
               <a href="<?= url($item['href']) ?>" class="flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-sm font-medium text-slate-700 hover:bg-slate-100">
@@ -198,6 +214,12 @@ $navGroups = [
       </div>
 
       <div class="flex items-center gap-2.5">
+        <?php if ($isPlatformAdmin && !$impersonating): ?>
+          <a href="<?= url('/admin/dashboard') ?>" class="btn btn-secondary btn-sm text-xs font-semibold">
+            <i data-lucide="shield-check" class="w-3.5 h-3.5"></i>
+            <span class="hidden sm:inline">Platform Console</span>
+          </a>
+        <?php endif; ?>
         <a href="<?= url('/app/sales/new') ?>" class="btn btn-primary btn-sm">
           <i data-lucide="plus" class="w-3.5 h-3.5"></i>
           <span class="hidden sm:inline"><?= e(t('new_sale')) ?></span>
@@ -207,6 +229,31 @@ $navGroups = [
         </a>
       </div>
     </header>
+
+    <!-- Live SaaS Global Announcements -->
+    <?php
+      $__announcements = [];
+      try {
+          $__announcements = \App\Core\Database::fetchAll('SELECT title, message, level FROM saas_announcements WHERE is_active = 1 ORDER BY id DESC LIMIT 2');
+      } catch (\Throwable) {}
+    ?>
+    <?php if (!empty($__announcements)): ?>
+      <div class="no-print px-4 md:px-6 pt-3 space-y-2">
+        <?php foreach ($__announcements as $__a): ?>
+          <?php
+            $__cls = match ($__a['level'] ?? 'info') {
+                'warning' => 'bg-amber-50 border-amber-200 text-amber-900',
+                'success' => 'bg-green-50 border-green-200 text-green-900',
+                default => 'bg-indigo-50 border-indigo-200 text-indigo-900',
+            };
+          ?>
+          <div class="flex items-center gap-2.5 px-4 py-2 rounded-lg border text-xs <?= $__cls ?>">
+            <i data-lucide="megaphone" class="w-3.5 h-3.5 shrink-0"></i>
+            <span><strong><?= e($__a['title']) ?>:</strong> <?= e($__a['message']) ?></span>
+          </div>
+        <?php endforeach; ?>
+      </div>
+    <?php endif; ?>
 
     <!-- Flash Notifications -->
     <?php if (!empty($flashes)): ?>
@@ -230,6 +277,19 @@ $navGroups = [
 
     <!-- Page Content -->
     <main class="flex-1 p-4 md:p-6 max-w-[1440px] w-full mx-auto">
+      <?php if ($impersonating): ?>
+        <div class="mb-4 rounded-xl bg-amber-50 border border-amber-300 px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-sm">
+          <div class="flex items-center gap-2 text-amber-900">
+            <i data-lucide="eye" class="w-4 h-4 shrink-0"></i>
+            <span><strong>Impersonation mode:</strong> you are viewing <strong><?= e($biz['name'] ?? 'this workspace') ?></strong> as platform administrator.</span>
+          </div>
+          <form method="POST" action="<?= url('/admin/exit-impersonation') ?>">
+            <?= \App\Core\Csrf::field() ?>
+            <button type="submit" class="text-xs font-bold text-amber-900 underline hover:no-underline">Exit workspace</button>
+          </form>
+        </div>
+      <?php endif; ?>
+
       <?= $content ?>
     </main>
   </div>

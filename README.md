@@ -20,6 +20,7 @@ A complete **PHP 8 + MySQL (InnoDB)** rebuild of [Inventory Lite](https://github
 - **Expenses & Store Assets** (`/app/expenses`, `/app/assets`)
 - **Audit & Compliance Center** (`/app/audit`) with Output vs Input VAT, P&L profit estimate, IRD readiness, immutable audit logs, and CSV Sales Register export
 - **Bikram Sambat (B.S.) Dates & Nepal Fiscal Year** (`Shrawan 1` – `Ashadh end`) + English / Nepali (`EN` / `नेपाली`) language toggle
+- **Platform Admin Console** (`/admin`) — cross-tenant oversight: plan/subscription management, tenant suspension/activation, user administration, platform audit trail, and temporary workspace impersonation with an exit banner
 
 ## Quick Start (XAMPP)
 1. Start **Apache** and **MySQL** in XAMPP Control Panel.
@@ -35,3 +36,19 @@ A complete **PHP 8 + MySQL (InnoDB)** rebuild of [Inventory Lite](https://github
 - **Email:** `demo@inventorylite.app`
 - **Password:** `demo1234`
 - (Or click **One-Click Demo Login** on `/auth/login` or `/demo`.)
+
+## Platform Admin Login
+- **Email:** `admin@inventorylite.app`
+- **Password:** `admin1234`
+- Open `http://localhost/Inventory-Lite-SaaS/admin/dashboard`.
+- Platform admins can switch into any tenant with **Open Workspace**; an amber banner lets you exit back to the console. Platform actions are written to the platform audit trail.
+- Sample tenants included for testing: `sagar@inventorylite.app`, `tara@inventorylite.app`, `bibek@inventorylite.app` (password `demo1234`).
+
+## Existing Install Migration
+If you already have a database from the previous version, run:
+
+```bash
+php database/migrate_platform_admin.php
+```
+
+This adds `users.platform_role`, creates the `subscriptions` and `platform_actions` tables, seeds the platform admin, and backfills missing subscriptions as trials. Fresh installs (`php database/install.php --fresh`) run this automatically and also seed sample tenants for platform-admin testing.

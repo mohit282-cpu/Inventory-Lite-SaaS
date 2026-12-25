@@ -49,6 +49,7 @@ use App\Services\ProductService;
 use App\Services\PurchaseService;
 use App\Services\ReportService;
 use App\Services\SaleService;
+use App\Services\PlatformService;
 
 Database::configure($config['db']);
 
@@ -95,6 +96,9 @@ $router->post('/auth/login', function () {
     $email = (string) ($_POST['email'] ?? '');
     $pass = (string) ($_POST['password'] ?? '');
     if (Auth::attempt($email, $pass)) {
+        if (Auth::isPlatformAdmin() && Auth::businessId() <= 0) {
+            redirect(url('/admin/dashboard'));
+        }
         redirect(url(Auth::businessId() > 0 ? '/app/dashboard' : '/onboarding'));
     }
     flash('error', 'Invalid email or password.');
@@ -1031,6 +1035,364 @@ $router->post('/app/settings/account', function () {
         }
     }
     redirect(url('/app/settings?tab=account'));
+});
+
+// ==================== Platform Admin ====================
+$router->get('/admin', fn() => redirect(url('/admin/dashboard')));
+
+$router->get('/admin/dashboard', function () {
+    Auth::requirePlatformAdmin();
+    render('admin/dashboard', [
+        'title' => 'Platform Overview — Inventory Lite Admin',
+        'stats' => PlatformService::stats(),
+        'attention' => PlatformService::attentionTenants(),
+        'recentActions' => PlatformService::recentActions(8),
+    ], 'admin');
+});
+
+$router->get('/admin/tenants', function () {
+    Auth::requirePlatformAdmin();
+    $filters = [
+        'q' => trim((string) ($_GET['q'] ?? '')),
+        'plan' => (string) ($_GET['plan'] ?? ''),
+        'status' => (string) ($_GET['status'] ?? ''),
+        'page' => max(1, (int) ($_GET['page'] ?? 1)),
+    ];
+    $result = PlatformService::tenants($filters['q'], $filters['plan'], $filters['status'], $filters['page']);
+    render('admin/tenants', [
+        'title' => 'Tenants — Inventory Lite Admin',
+        'result' => $result,
+        'filters' => $filters,
+        'plans' => PlatformService::PLANS,
+        'statuses' => PlatformService::STATUSES,
+    ], 'admin');
+});
+
+$router->get('/admin/tenants/{id}', function (array $params) {
+    Auth::requirePlatformAdmin();
+    $tenant = PlatformService::tenant((int) $params['id']);
+    if (!$tenant) {
+        http_response_code(404);
+        render('public/not_found', ['title' => 'Tenant Not Found'], 'admin');
+        return;
+    }
+    render('admin/tenant', [
+        'title' => $tenant['business']['name'] . ' — Tenant',
+        'tenant' => $tenant,
+        'plans' => PlatformService::PLANS,
+        'statuses' => PlatformService::STATUSES,
+    ], 'admin');
+});
+
+$router->post('/admin/tenants/{id}/subscription', function (array $params) {
+    Csrf::verifyOrAbort();
+    Auth::requirePlatformAdmin();
+    $businessId = (int) $params['id'];
+    try {
+        $name = PlatformService::updateSubscription($businessId, $_POST);
+        PlatformService::logAction(
+            Auth::userId(),
+            (string) Auth::user()['name'],
+            'subscription.update',
+            'business',
+            $businessId,
+            $name,
+            [
+                'plan' => (string) ($_POST['plan'] ?? ''),
+                'status' => (string) ($_POST['status'] ?? ''),
+                'max_users' => (int) ($_POST['max_users'] ?? 0),
+                'max_products' => (int) ($_POST['max_products'] ?? 0),
+            ]
+        );
+        flash('success', 'Subscription updated for "' . $name . '".');
+    } catch (Throwable $e) {
+        flash('error', $e->getMessage());
+    }
+    redirect(url('/admin/tenants/' . $businessId));
+});
+
+$router->post('/admin/tenants/{id}/status', function (array $params) {
+    Csrf::verifyOrAbort();
+    Auth::requirePlatformAdmin();
+    $businessId = (int) $params['id'];
+    try {
+        $tenant = PlatformService::tenant($businessId);
+        if (!$tenant) {
+            throw new RuntimeException('Tenant not found.');
+        }
+        $status = in_array($_POST['status'] ?? '', PlatformService::STATUSES, true)
+            ? (string) $_POST['status']
+            : 'active';
+        PlatformService::setStatus($businessId, $status);
+        PlatformService::logAction(
+            Auth::userId(),
+            (string) Auth::user()['name'],
+            'subscription.status',
+            'business',
+            $businessId,
+            $tenant['business']['name'],
+            ['status' => $status]
+        );
+        flash('success', 'Subscription status updated for "' . $tenant['business']['name'] . '".');
+    } catch (Throwable $e) {
+        flash('error', $e->getMessage());
+    }
+    redirect(url('/admin/tenants/' . $businessId));
+});
+
+$router->post('/admin/tenants/{id}/impersonate', function (array $params) {
+    Csrf::verifyOrAbort();
+    Auth::requirePlatformAdmin();
+    $businessId = (int) $params['id'];
+    $business = Database::fetchOne('SELECT id, name FROM businesses WHERE id = ? LIMIT 1', [$businessId]);
+    if (!$business) {
+        flash('error', 'Tenant not found.');
+        redirect(url('/admin/tenants'));
+    }
+    if (Auth::impersonateBusiness($businessId)) {
+        PlatformService::logAction(
+            Auth::userId(),
+            (string) Auth::user()['name'],
+            'tenant.impersonate',
+            'business',
+            $businessId,
+            $business['name']
+        );
+        flash('success', 'Viewing "' . $business['name'] . '" as platform administrator.');
+        redirect(url('/app/dashboard'));
+    }
+    flash('error', 'Unable to impersonate that workspace.');
+    redirect(url('/admin/tenants/' . $businessId));
+});
+
+$router->post('/admin/exit-impersonation', function () {
+    Csrf::verifyOrAbort();
+    Auth::requirePlatformAdmin();
+    if (empty($_SESSION['impersonating_business_id'])) {
+        redirect(url('/admin/dashboard'));
+    }
+    $impersonated = (int) $_SESSION['impersonating_business_id'];
+    $business = Database::fetchOne('SELECT name FROM businesses WHERE id = ? LIMIT 1', [$impersonated]);
+    Auth::exitImpersonation();
+    PlatformService::logAction(
+        Auth::userId(),
+        (string) Auth::user()['name'],
+        'tenant.exit_impersonation',
+        'business',
+        $impersonated,
+        $business['name'] ?? null
+    );
+    flash('success', 'Returned to the platform console.');
+    redirect(url('/admin/dashboard'));
+});
+
+$router->get('/admin/users', function () {
+    Auth::requirePlatformAdmin();
+    $filters = [
+        'q' => trim((string) ($_GET['q'] ?? '')),
+        'status' => in_array($_GET['status'] ?? '', ['ACTIVE', 'BLOCKED'], true) ? (string) $_GET['status'] : '',
+        'platform' => in_array($_GET['platform'] ?? '', ['admin', 'customer'], true) ? (string) $_GET['platform'] : '',
+        'page' => max(1, (int) ($_GET['page'] ?? 1)),
+    ];
+    $result = PlatformService::users($filters['q'], $filters['status'], $filters['platform'], $filters['page']);
+    render('admin/users', [
+        'title' => 'Users — Inventory Lite Admin',
+        'result' => $result,
+        'filters' => $filters,
+    ], 'admin');
+});
+
+$router->post('/admin/users/{id}/status', function (array $params) {
+    Csrf::verifyOrAbort();
+    Auth::requirePlatformAdmin();
+    $userId = (int) $params['id'];
+    try {
+        if ($userId === Auth::userId() && ($_POST['status'] ?? '') === 'BLOCKED') {
+            throw new RuntimeException('You cannot block your own account.');
+        }
+        $target = Database::fetchOne('SELECT id, name, account_status FROM users WHERE id = ? LIMIT 1', [$userId]);
+        if (!$target) {
+            throw new RuntimeException('User not found.');
+        }
+        $status = ($_POST['status'] ?? '') === 'BLOCKED' ? 'BLOCKED' : 'ACTIVE';
+        Database::execute('UPDATE users SET account_status = ? WHERE id = ?', [$status, $userId]);
+        PlatformService::logAction(
+            Auth::userId(),
+            (string) Auth::user()['name'],
+            'user.status',
+            'user',
+            $userId,
+            $target['name'],
+            ['status' => $status, 'previous' => $target['account_status']]
+        );
+        flash('success', 'User "' . $target['name'] . '" updated.');
+    } catch (Throwable $e) {
+        flash('error', $e->getMessage());
+    }
+    redirect(url('/admin/users'));
+});
+
+$router->post('/admin/users/{id}/role', function (array $params) {
+    Csrf::verifyOrAbort();
+    Auth::requirePlatformAdmin();
+    $userId = (int) $params['id'];
+    try {
+        $role = in_array($_POST['platform_role'] ?? '', ['admin', 'customer'], true)
+            ? (string) $_POST['platform_role']
+            : 'customer';
+        if ($userId === Auth::userId() && $role === 'customer') {
+            throw new RuntimeException('You cannot remove your own platform administrator access.');
+        }
+        $target = Database::fetchOne('SELECT id, name, platform_role FROM users WHERE id = ? LIMIT 1', [$userId]);
+        if (!$target) {
+            throw new RuntimeException('User not found.');
+        }
+        if ($target['platform_role'] === 'admin' && $role === 'customer') {
+            $admins = (int) Database::fetchOne(
+                "SELECT COUNT(*) AS c FROM users WHERE platform_role = 'admin'"
+            )['c'];
+            if ($admins <= 1) {
+                throw new RuntimeException('At least one platform administrator must remain.');
+            }
+        }
+        Database::execute('UPDATE users SET platform_role = ? WHERE id = ?', [$role, $userId]);
+        PlatformService::logAction(
+            Auth::userId(),
+            (string) Auth::user()['name'],
+            'user.role',
+            'user',
+            $userId,
+            $target['name'],
+            ['platform_role' => $role, 'previous' => $target['platform_role']]
+        );
+        flash('success', 'Platform role updated for "' . $target['name'] . '".');
+    } catch (Throwable $e) {
+        flash('error', $e->getMessage());
+    }
+    redirect(url('/admin/users'));
+});
+
+$router->get('/admin/actions', function () {
+    Auth::requirePlatformAdmin();
+    $filters = [
+        'q' => trim((string) ($_GET['q'] ?? '')),
+        'action' => (string) ($_GET['action'] ?? ''),
+        'page' => max(1, (int) ($_GET['page'] ?? 1)),
+    ];
+    $result = PlatformService::actions($filters['q'], $filters['action'], $filters['page']);
+    $actions = Database::fetchAll('SELECT DISTINCT action FROM platform_actions ORDER BY action ASC');
+    render('admin/actions', [
+        'title' => 'Platform Audit Trail — Inventory Lite Admin',
+        'result' => $result,
+        'filters' => $filters,
+        'actions' => $actions,
+    ], 'admin');
+});
+
+// ==================== SaaS Plans, Billing & Announcements ====================
+$router->get('/admin/plans', function () {
+    Auth::requirePlatformAdmin();
+    $plans = Database::fetchAll(
+        'SELECT p.*, (SELECT COUNT(*) FROM saas_subscriptions s WHERE s.plan_id = p.id AND s.status IN ("trial","active")) AS tenant_count
+         FROM saas_plans p ORDER BY p.price_monthly ASC'
+    );
+    render('admin/plans', ['title' => 'SaaS Plans & Pricing — Platform Admin', 'plans' => $plans], 'admin');
+});
+
+$router->post('/admin/plans', function () {
+    Csrf::verifyOrAbort();
+    Auth::requirePlatformAdmin();
+    $name = trim((string) ($_POST['name'] ?? ''));
+    $slug = strtolower(preg_replace('/[^a-z0-9\-]/', '', (string) ($_POST['slug'] ?? '')));
+    if ($name !== '' && $slug !== '') {
+        try {
+            Database::insert(
+                'INSERT INTO saas_plans (name, slug, price_monthly, price_yearly, max_users, max_products, max_businesses, description)
+                 VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
+                [$name, $slug, (float) ($_POST['price_monthly'] ?? 0), (float) ($_POST['price_yearly'] ?? 0), max(1, (int) ($_POST['max_users'] ?? 5)), max(1, (int) ($_POST['max_products'] ?? 1000)), max(1, (int) ($_POST['max_businesses'] ?? 1)), trim((string) ($_POST['description'] ?? '')) ?: null]
+            );
+            flash('success', "Plan \"{$name}\" created.");
+        } catch (Throwable) {
+            flash('error', 'Plan slug already exists.');
+        }
+    }
+    redirect(url('/admin/plans'));
+});
+
+$router->post('/admin/plans/{id}/toggle', function (array $params) {
+    Csrf::verifyOrAbort();
+    Auth::requirePlatformAdmin();
+    Database::execute('UPDATE saas_plans SET is_active = 1 - is_active WHERE id = ?', [(int) $params['id']]);
+    flash('success', 'Plan visibility updated.');
+    redirect(url('/admin/plans'));
+});
+
+$router->get('/admin/payments', function () {
+    Auth::requirePlatformAdmin();
+    $payments = Database::fetchAll(
+        'SELECT sp.*, b.name AS business_name FROM saas_payments sp
+         INNER JOIN businesses b ON b.id = sp.business_id
+         ORDER BY sp.paid_at DESC LIMIT 100'
+    );
+    $totalRev = array_sum(array_map(fn($p) => (float) $p['amount'], $payments));
+    $businesses = Database::fetchAll('SELECT id, name FROM businesses ORDER BY name ASC');
+    render('admin/payments', [
+        'title' => 'SaaS Billing & Payments — Platform Admin',
+        'payments' => $payments,
+        'totalRevenue' => $totalRev,
+        'businesses' => $businesses,
+    ], 'admin');
+});
+
+$router->post('/admin/payments', function () {
+    Csrf::verifyOrAbort();
+    Auth::requirePlatformAdmin();
+    $bizId = (int) ($_POST['business_id'] ?? 0);
+    $amt = (float) ($_POST['amount'] ?? 0);
+    if ($bizId > 0 && $amt > 0) {
+        Database::insert(
+            'INSERT INTO saas_payments (business_id, amount, payment_method, reference_number, status, notes, recorded_by)
+             VALUES (?, ?, ?, ?, "paid", ?, ?)',
+            [$bizId, $amt, $_POST['payment_method'] ?? 'eSewa', trim((string) ($_POST['reference_number'] ?? '')) ?: null, trim((string) ($_POST['notes'] ?? '')) ?: null, Auth::userId()]
+        );
+        flash('success', 'SaaS subscription payment recorded.');
+    }
+    redirect(url('/admin/payments'));
+});
+
+$router->get('/admin/announcements', function () {
+    Auth::requirePlatformAdmin();
+    $rows = Database::fetchAll('SELECT * FROM saas_announcements ORDER BY id DESC');
+    render('admin/announcements', ['title' => 'Global Announcements — Platform Admin', 'announcements' => $rows], 'admin');
+});
+
+$router->post('/admin/announcements', function () {
+    Csrf::verifyOrAbort();
+    Auth::requirePlatformAdmin();
+    $title = trim((string) ($_POST['title'] ?? ''));
+    $msg = trim((string) ($_POST['message'] ?? ''));
+    $level = in_array($_POST['level'] ?? '', ['info', 'success', 'warning'], true) ? $_POST['level'] : 'info';
+    if ($title !== '' && $msg !== '') {
+        Database::insert('INSERT INTO saas_announcements (title, message, level, is_active) VALUES (?, ?, ?, 1)', [$title, $msg, $level]);
+        flash('success', 'Global announcement published to all tenants.');
+    }
+    redirect(url('/admin/announcements'));
+});
+
+$router->post('/admin/announcements/{id}/toggle', function (array $params) {
+    Csrf::verifyOrAbort();
+    Auth::requirePlatformAdmin();
+    Database::execute('UPDATE saas_announcements SET is_active = 1 - is_active WHERE id = ?', [(int) $params['id']]);
+    flash('success', 'Announcement status toggled.');
+    redirect(url('/admin/announcements'));
+});
+
+$router->post('/admin/announcements/{id}/delete', function (array $params) {
+    Csrf::verifyOrAbort();
+    Auth::requirePlatformAdmin();
+    Database::execute('DELETE FROM saas_announcements WHERE id = ?', [(int) $params['id']]);
+    flash('success', 'Announcement deleted.');
+    redirect(url('/admin/announcements'));
 });
 
 $router->dispatch($_SERVER['REQUEST_METHOD'] ?? 'GET', current_path());

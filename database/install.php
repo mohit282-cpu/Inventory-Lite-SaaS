@@ -36,21 +36,24 @@ try {
     if ($schema === false) {
         throw new RuntimeException('Could not read database/schema.sql');
     }
+    $schema = str_replace('`inventory_lite_saas`', '`' . $db['name'] . '`', $schema);
 
     // Execute schema SQL statements
     $pdo->exec($schema);
     $pdo->exec("USE `{$db['name']}`");
     echo "Schema applied successfully to `{$db['name']}`.\n";
 
-    // Check if demo user already exists
-    $check = $pdo->prepare('SELECT id FROM users WHERE email = ? LIMIT 1');
-    $check->execute(['demo@inventorylite.app']);
-    if ($check->fetch()) {
-        echo "Demo data already exists. Skipping seed (pass --fresh to reset).\n";
-        exit(0);
+    require __DIR__ . '/migrate_platform_admin.php';
+    $migration = runPlatformMigration($pdo);
+    if ($migration['trial_subscriptions'] > 0) {
+        echo "Backfilled {$migration['trial_subscriptions']} trial subscription(s).\n";
     }
 
-    echo "Seeding demo Nepal business data...\n";
+    $demoExists = (bool) $pdo->query("SELECT id FROM users WHERE email = 'demo@inventorylite.app' LIMIT 1")->fetchColumn();
+    if ($demoExists) {
+        echo "Demo data already exists. Skipping demo seed (pass --fresh to reset).\n";
+    } else {
+        echo "Seeding demo Nepal business data...\n";
     $pdo->beginTransaction();
 
     // 1. Demo User (demo@inventorylite.app / demo1234)
@@ -288,7 +291,20 @@ try {
 
     $pdo->commit();
     echo "Demo data seeded successfully!\n";
-    echo "Login: demo@inventorylite.app / demo1234\n";
+    }
+
+    $demoBusinessStmt = $pdo->prepare(
+        "SELECT id FROM businesses WHERE owner_id = (SELECT id FROM users WHERE email = 'demo@inventorylite.app' LIMIT 1) LIMIT 1"
+    );
+    $demoBusinessStmt->execute();
+    $demoBusinessId = $demoBusinessStmt->fetchColumn();
+    if ($demoBusinessId) {
+        ensureSubscription($pdo, (int) $demoBusinessId, 'growth', 'active', 5, false);
+    }
+
+    seedSampleTenants($pdo);
+    echo "Platform admin: admin@inventorylite.app / admin1234\n";
+    echo "Demo login: demo@inventorylite.app / demo1234\n";
 } catch (Throwable $e) {
     if (isset($pdo) && $pdo->inTransaction()) {
         $pdo->rollBack();

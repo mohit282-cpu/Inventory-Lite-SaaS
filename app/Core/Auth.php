@@ -22,7 +22,7 @@ final class Auth
         }
 
         $user = Database::fetchOne(
-            'SELECT id, name, email, phone, account_status, active_business_id, onboarding_completed, theme, language
+            'SELECT id, name, email, phone, account_status, platform_role, active_business_id, onboarding_completed, theme, language
              FROM users WHERE id = ? LIMIT 1',
             [$userId]
         );
@@ -43,6 +43,23 @@ final class Auth
              ORDER BY bm.id ASC',
             [$userId]
         );
+
+        if ((self::$user['platform_role'] ?? 'customer') === 'admin' && !empty($_SESSION['impersonating_business_id'])) {
+            $impersonatingId = (int) $_SESSION['impersonating_business_id'];
+            $impBusiness = Database::fetchOne(
+                'SELECT id, name, currency, tax_registration_type FROM businesses WHERE id = ? LIMIT 1',
+                [$impersonatingId]
+            );
+            if ($impBusiness) {
+                self::$memberships[] = [
+                    'business_id' => (int) $impBusiness['id'],
+                    'role' => 'owner',
+                    'name' => $impBusiness['name'],
+                    'currency' => $impBusiness['currency'],
+                    'tax_registration_type' => $impBusiness['tax_registration_type'],
+                ];
+            }
+        }
 
         $activeId = (int) ($_SESSION['active_business_id'] ?? $user['active_business_id'] ?? 0);
         $validIds = array_map(fn($m) => (int) $m['business_id'], self::$memberships);
@@ -113,6 +130,72 @@ final class Auth
         return in_array(self::role(), $allowedRoles, true);
     }
 
+    public static function isPlatformAdmin(): bool
+    {
+        self::init();
+        return self::$user !== null && (self::$user['platform_role'] ?? 'customer') === 'admin';
+    }
+
+    public static function isImpersonating(): bool
+    {
+        self::init();
+        if (empty($_SESSION['impersonating_business_id']) || !self::isPlatformAdmin()) {
+            return false;
+        }
+        return self::businessId() === (int) $_SESSION['impersonating_business_id'];
+    }
+
+    public static function requirePlatformAdmin(): void
+    {
+        if (!self::check()) {
+            if (is_ajax()) {
+                json_response(['error' => 'Authentication required'], 401);
+            }
+            redirect(url('/auth/login'));
+        }
+        if (!self::isPlatformAdmin()) {
+            if (is_ajax()) {
+                json_response(['error' => 'Forbidden: platform administrator access required'], 403);
+            }
+            flash('error', 'Platform administrator access required.');
+            redirect(self::businessId() > 0 ? url('/app/dashboard') : url('/'));
+        }
+    }
+
+    public static function impersonateBusiness(int $businessId): bool
+    {
+        self::init();
+        if (!self::isPlatformAdmin()) {
+            return false;
+        }
+        $business = Database::fetchOne('SELECT id FROM businesses WHERE id = ? LIMIT 1', [$businessId]);
+        if (!$business) {
+            return false;
+        }
+        $_SESSION['impersonating_business_id'] = $businessId;
+        $_SESSION['active_business_id'] = $businessId;
+        self::$loaded = false;
+        self::init();
+        return true;
+    }
+
+    public static function exitImpersonation(): void
+    {
+        if (empty($_SESSION['impersonating_business_id'])) {
+            return;
+        }
+        unset($_SESSION['impersonating_business_id']);
+        $userId = self::userId();
+        $active = Database::fetchOne('SELECT active_business_id FROM users WHERE id = ? LIMIT 1', [$userId]);
+        $fallback = (int) ($active['active_business_id'] ?? 0);
+        if (!in_array($fallback, array_map(fn($m) => (int) $m['business_id'], self::$memberships ?? []), true)) {
+            $fallback = !empty(self::$memberships) ? (int) self::$memberships[0]['business_id'] : 0;
+        }
+        $_SESSION['active_business_id'] = $fallback;
+        self::$loaded = false;
+        self::init();
+    }
+
     public static function loginById(int $userId): void
     {
         session_regenerate_id(true);
@@ -177,6 +260,9 @@ final class Auth
                 json_response(['error' => 'Authentication required'], 401);
             }
             redirect(url('/auth/login'));
+        }
+        if (self::isPlatformAdmin() && self::businessId() <= 0 && !is_ajax()) {
+            redirect(url('/admin/dashboard'));
         }
         if ($requireBusiness && self::businessId() <= 0) {
             if (is_ajax()) {

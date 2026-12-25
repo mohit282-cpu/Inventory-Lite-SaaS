@@ -20,6 +20,7 @@ CREATE TABLE IF NOT EXISTS `users` (
   `phone` VARCHAR(32) NULL,
   `avatar_url` VARCHAR(255) NULL,
   `account_status` ENUM('ACTIVE','BLOCKED') NOT NULL DEFAULT 'ACTIVE',
+  `platform_role` ENUM('customer','admin') NOT NULL DEFAULT 'customer',
   `active_business_id` BIGINT UNSIGNED NULL,
   `onboarding_completed` TINYINT(1) NOT NULL DEFAULT 0,
   `theme` ENUM('light','dark','system') NOT NULL DEFAULT 'light',
@@ -54,7 +55,27 @@ CREATE TABLE IF NOT EXISTS `businesses` (
   CONSTRAINT `fk_businesses_owner` FOREIGN KEY (`owner_id`) REFERENCES `users` (`id`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- 3. Business Members (RBAC)
+-- 3. Subscriptions (Platform Billing / Plan Entitlements)
+CREATE TABLE IF NOT EXISTS `subscriptions` (
+  `id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  `business_id` BIGINT UNSIGNED NOT NULL,
+  `plan` ENUM('trial','starter','growth','enterprise') NOT NULL DEFAULT 'trial',
+  `status` ENUM('trial','active','past_due','suspended','cancelled') NOT NULL DEFAULT 'trial',
+  `price_npr` DECIMAL(12,2) NOT NULL DEFAULT 0.00,
+  `max_users` INT UNSIGNED NOT NULL DEFAULT 1,
+  `max_products` INT UNSIGNED NOT NULL DEFAULT 0,
+  `payment_status` ENUM('unpaid','paid','refunded') NOT NULL DEFAULT 'unpaid',
+  `trial_ends_at` DATETIME NULL,
+  `current_period_start` DATE NULL,
+  `current_period_end` DATE NULL,
+  `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `updated_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uq_subscription_business` (`business_id`),
+  CONSTRAINT `fk_subscription_business` FOREIGN KEY (`business_id`) REFERENCES `businesses` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- 4. Business Members (RBAC)
 CREATE TABLE IF NOT EXISTS `business_members` (
   `id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
   `business_id` BIGINT UNSIGNED NOT NULL,
@@ -455,7 +476,25 @@ CREATE TABLE IF NOT EXISTS `audit_logs` (
   CONSTRAINT `fk_audit_business` FOREIGN KEY (`business_id`) REFERENCES `businesses` (`id`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- 22. Contact / Newsletter Leads (Public Landing Page)
+-- 22. Platform Admin Actions (Cross-Tenant Audit Trail)
+CREATE TABLE IF NOT EXISTS `platform_actions` (
+  `id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  `actor_user_id` BIGINT UNSIGNED NULL,
+  `actor_name` VARCHAR(120) NULL,
+  `action` VARCHAR(64) NOT NULL,
+  `target_type` VARCHAR(48) NOT NULL,
+  `target_id` BIGINT UNSIGNED NULL,
+  `target_name` VARCHAR(160) NULL,
+  `details` JSON NULL,
+  `ip_address` VARCHAR(45) NULL,
+  `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  KEY `idx_platform_actions_created` (`created_at`),
+  KEY `idx_platform_actions_target` (`target_type`, `target_id`),
+  CONSTRAINT `fk_platform_actions_actor` FOREIGN KEY (`actor_user_id`) REFERENCES `users` (`id`) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- 23. Contact / Newsletter Leads (Public Landing Page)
 CREATE TABLE IF NOT EXISTS `leads` (
   `id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
   `type` ENUM('contact','subscribe') NOT NULL DEFAULT 'contact',
