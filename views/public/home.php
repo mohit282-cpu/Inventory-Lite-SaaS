@@ -7,7 +7,7 @@ $img = fn(string $file) => asset('img/screenshots/' . $file) . '?v=4';
 ?>
 
 <!-- 1. Editorial Hero Section -->
-<section class="relative bg-white bg-subtle-grid border-b border-zinc-200">
+<section class="relative bg-white border-b border-zinc-200">
   <div class="max-w-7xl mx-auto px-4 sm:px-6 pt-16 pb-20 md:pt-24 md:pb-24">
     <div class="max-w-3xl">
       <div class="inline-flex items-center gap-2 text-xs font-semibold text-zinc-700 border border-zinc-300 bg-white px-2.5 py-1 rounded mb-6">
@@ -48,8 +48,8 @@ $img = fn(string $file) => asset('img/screenshots/' . $file) . '?v=4';
           <span class="w-2.5 h-2.5 rounded-full bg-zinc-300"></span>
           <span class="w-2.5 h-2.5 rounded-full bg-zinc-300"></span>
         </div>
-        <span class="text-[11px] font-mono text-zinc-500">inventorylite.app/app/dashboard</span>
-        <span class="text-[11px] font-medium text-emerald-700">Live workspace</span>
+        <span class="text-xs font-mono text-zinc-600">inventorylite.app/app/dashboard</span>
+        <span class="text-xs font-medium text-emerald-700">Live workspace</span>
       </div>
       <img src="<?= e($img('hero-dashboard.png')) ?>" alt="Inventory Lite Dashboard showing real sales, charts, low stock alerts and Udhaar balances" class="w-full h-auto block">
     </div>

@@ -6,6 +6,9 @@ $lang = \App\Core\I18n::locale();
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="icon" href="<?= asset('favicon.svg') ?>" type="image/svg+xml">
+  <link rel="icon" href="<?= asset('favicon-32.png') ?>" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="<?= asset('apple-touch-icon.png') ?>">
   <title><?= e($title ?? 'Inventory Lite — Simple Stock, Sales & Udhaar Management for Nepal') ?></title>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Noto+Sans+Devanagari:wght@400;500;600;700&display=swap" rel="stylesheet">
   <script src="https://cdn.tailwindcss.com"></script>
