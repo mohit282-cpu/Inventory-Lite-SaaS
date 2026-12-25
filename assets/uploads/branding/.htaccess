@@ -1,0 +1,5 @@
+# Prevent script execution inside uploaded assets
+<FilesMatch "\.(php|phtml|php5|php7|phar|pl|py|cgi|sh|exe)$">
+    Require all denied
+</FilesMatch>
+Options -Indexes

@@ -1564,4 +1564,131 @@ $router->get('/app/documents/{id}/print', function (array $params) {
     render('app/office_doc_print', ['title' => $doc['subject'] . ' — Print', 'doc' => $doc]);
 });
 
+// ==================== Business Branding Uploads (Logo, Stamp, Signature) ====================
+$router->post('/app/settings/branding', function () {
+    Csrf::verifyOrAbort();
+    Auth::requireRole(['owner', 'admin']);
+    $kind = (string) ($_POST['kind'] ?? '');
+    $colMap = ['logo' => 'logo_url', 'stamp' => 'stamp_url', 'signature' => 'signature_url'];
+    if (!isset($colMap[$kind]) || empty($_FILES['image']['tmp_name'])) {
+        flash('error', 'Please select a valid image file.');
+        redirect(url('/app/settings?tab=branding'));
+    }
+    $file = $_FILES['image'];
+    if (($file['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_OK || ($file['size'] ?? 0) > 2 * 1024 * 1024) {
+        flash('error', 'Upload failed or file exceeds 2 MB limit.');
+        redirect(url('/app/settings?tab=branding'));
+    }
+    $finfo = new finfo(FILEINFO_MIME_TYPE);
+    $mime = $finfo->file($file['tmp_name']);
+    $extMap = ['image/png' => 'png', 'image/jpeg' => 'jpg', 'image/webp' => 'webp'];
+    if (!isset($extMap[$mime])) {
+        flash('error', 'Only PNG, JPG, and WEBP images are allowed.');
+        redirect(url('/app/settings?tab=branding'));
+    }
+    $dir = __DIR__ . '/assets/uploads/branding';
+    if (!is_dir($dir)) {
+        mkdir($dir, 0755, true);
+    }
+    $bizId = Auth::businessId();
+    $filename = sprintf('biz%d_%s_%s.%s', $bizId, $kind, bin2hex(random_bytes(4)), $extMap[$mime]);
+    $dest = $dir . '/' . $filename;
+    if (!move_uploaded_file($file['tmp_name'], $dest)) {
+        flash('error', 'Could not save uploaded file.');
+        redirect(url('/app/settings?tab=branding'));
+    }
+    $relPath = 'assets/uploads/branding/' . $filename;
+    $col = $colMap[$kind];
+    Database::execute("UPDATE businesses SET `{$col}` = ? WHERE id = ?", [$relPath, $bizId]);
+    Auth::audit('business', $bizId, $kind, 'UPDATE', ['uploaded' => $relPath]);
+    flash('success', ucfirst($kind) . ' uploaded successfully.');
+    redirect(url('/app/settings?tab=branding'));
+});
+
+$router->post('/app/settings/branding/remove', function () {
+    Csrf::verifyOrAbort();
+    Auth::requireRole(['owner', 'admin']);
+    $kind = (string) ($_POST['kind'] ?? '');
+    $colMap = ['logo' => 'logo_url', 'stamp' => 'stamp_url', 'signature' => 'signature_url'];
+    if (isset($colMap[$kind])) {
+        $col = $colMap[$kind];
+        Database::execute("UPDATE businesses SET `{$col}` = NULL WHERE id = ?", [Auth::businessId()]);
+        flash('success', ucfirst($kind) . ' removed.');
+    }
+    redirect(url('/app/settings?tab=branding'));
+});
+
+// ==================== Team & Access Management ====================
+$router->get('/app/team', function () {
+    Auth::requireRole(['owner', 'admin']);
+    $members = Database::fetchAll(
+        'SELECT bm.id, bm.user_id, bm.role, bm.created_at, u.name, u.email, u.phone
+         FROM business_members bm
+         INNER JOIN users u ON u.id = bm.user_id
+         WHERE bm.business_id = ?
+         ORDER BY FIELD(bm.role, "owner", "admin", "staff", "auditor"), bm.id ASC',
+        [Auth::businessId()]
+    );
+    render('app/team', ['title' => 'Team & Access — Inventory Lite', 'members' => $members]);
+});
+
+$router->post('/app/team', function () {
+    Csrf::verifyOrAbort();
+    Auth::requireRole(['owner', 'admin']);
+    $bizId = Auth::businessId();
+    $name = trim((string) ($_POST['name'] ?? ''));
+    $email = strtolower(trim((string) ($_POST['email'] ?? '')));
+    $phone = trim((string) ($_POST['phone'] ?? '')) ?: null;
+    $role = in_array($_POST['role'] ?? '', ['admin', 'staff', 'auditor'], true) ? $_POST['role'] : 'staff';
+    $password = (string) ($_POST['password'] ?? '');
+
+    if ($name === '' || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
+        flash('error', 'Valid name and email are required.');
+        redirect(url('/app/team'));
+    }
+
+    $user = Database::fetchOne('SELECT id FROM users WHERE email = ? LIMIT 1', [$email]);
+    if ($user) {
+        $userId = (int) $user['id'];
+    } else {
+        if (strlen($password) < 6) {
+            flash('error', 'Temporary password must be at least 6 characters.');
+            redirect(url('/app/team'));
+        }
+        $userId = Database::insert(
+            'INSERT INTO users (name, email, password_hash, phone, active_business_id, onboarding_completed)
+             VALUES (?, ?, ?, ?, ?, 1)',
+            [$name, $email, password_hash($password, PASSWORD_DEFAULT), $phone, $bizId]
+        );
+    }
+
+    $existing = Database::fetchOne('SELECT id FROM business_members WHERE business_id = ? AND user_id = ? LIMIT 1', [$bizId, $userId]);
+    if ($existing) {
+        flash('warning', 'This user is already a member of your workspace.');
+    } else {
+        Database::insert('INSERT INTO business_members (business_id, user_id, role) VALUES (?, ?, ?)', [$bizId, $userId, $role]);
+        Auth::audit('team', $userId, $email, 'CREATE', ['role' => $role]);
+        flash('success', "Added {$name} as {$role}.");
+    }
+    redirect(url('/app/team'));
+});
+
+$router->post('/app/team/{id}/role', function (array $params) {
+    Csrf::verifyOrAbort();
+    Auth::requireRole(['owner']);
+    $memberId = (int) $params['id'];
+    $role = in_array($_POST['role'] ?? '', ['admin', 'staff', 'auditor'], true) ? $_POST['role'] : 'staff';
+    Database::execute('UPDATE business_members SET role = ? WHERE id = ? AND business_id = ? AND role != "owner"', [$role, $memberId, Auth::businessId()]);
+    flash('success', 'Member role updated.');
+    redirect(url('/app/team'));
+});
+
+$router->post('/app/team/{id}/remove', function (array $params) {
+    Csrf::verifyOrAbort();
+    Auth::requireRole(['owner']);
+    Database::execute('DELETE FROM business_members WHERE id = ? AND business_id = ? AND role != "owner"', [(int) $params['id'], Auth::businessId()]);
+    flash('success', 'Member removed from workspace.');
+    redirect(url('/app/team'));
+});
+
 $router->dispatch($_SERVER['REQUEST_METHOD'] ?? 'GET', current_path());

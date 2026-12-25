@@ -69,6 +69,7 @@ $navGroups = [
     [
         'label' => 'ADMINISTRATION',
         'items' => [
+            ['label' => 'Team & Access', 'href' => '/app/team', 'icon' => 'users', 'roles' => ['owner', 'admin']],
             ['label' => t('audit_compliance'), 'href' => '/app/audit', 'icon' => 'shield-check', 'roles' => ['owner', 'admin', 'auditor']],
             ['label' => t('settings'), 'href' => '/app/settings', 'icon' => 'settings', 'roles' => ['owner', 'admin']],
         ],

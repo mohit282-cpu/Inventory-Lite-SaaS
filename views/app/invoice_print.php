@@ -19,20 +19,30 @@ $isThermal = ($_GET['mode'] ?? '') === 'thermal';
 </div>
 
 <div class="print-only-full card mx-auto <?= $isThermal ? 'max-w-[320px] p-4 font-mono text-xs' : 'max-w-3xl p-8 text-sm' ?>">
-  <div class="text-center border-b border-dashed border-slate-300 pb-4 mb-4">
-    <div class="<?= $isThermal ? 'text-base' : 'text-2xl' ?> font-extrabold text-slate-900"><?= e($biz['name'] ?? '') ?></div>
-    <?php if (!empty($biz['address'])): ?><div class="text-slate-600 mt-0.5"><?= e($biz['address']) ?></div><?php endif; ?>
-    <?php if (!empty($biz['phone'])): ?><div class="text-slate-600">Tel: <?= e($biz['phone']) ?></div><?php endif; ?>
-    <?php if (!empty($biz['pan_number']) || !empty($biz['vat_number'])): ?>
-      <div class="font-semibold text-slate-800 mt-1">
-        <?= e($biz['tax_registration_type']) ?> No: <?= e($biz['vat_number'] ?: $biz['pan_number']) ?>
-      </div>
+  <div class="<?= $isThermal ? 'text-center' : 'flex items-start justify-between gap-4' ?> border-b border-dashed border-slate-300 pb-4 mb-4">
+    <?php if (!empty($biz['logo_url']) && !$isThermal): ?>
+      <img src="<?= url('/' . ltrim($biz['logo_url'], '/')) ?>" alt="Logo" class="h-16 w-auto max-w-[140px] object-contain shrink-0">
+    <?php elseif (!empty($biz['logo_url']) && $isThermal): ?>
+      <img src="<?= url('/' . ltrim($biz['logo_url'], '/')) ?>" alt="Logo" class="h-10 w-auto max-w-[110px] object-contain mx-auto mb-2">
     <?php endif; ?>
-    <div class="mt-2 inline-block px-2.5 py-0.5 rounded bg-slate-100 text-slate-800 font-bold uppercase tracking-wider text-xs">
-      <?= (float) $sale['vat_amount'] > 0 ? 'TAX INVOICE (कर बीजक)' : 'SALES BILL' ?>
+    <div class="<?= $isThermal ? 'text-center' : 'flex-1 text-center' ?>">
+      <div class="<?= $isThermal ? 'text-base' : 'text-2xl' ?> font-extrabold text-slate-900"><?= e($biz['name'] ?? '') ?></div>
+      <?php if (!empty($biz['address'])): ?><div class="text-slate-600 mt-0.5"><?= e($biz['address']) ?></div><?php endif; ?>
+      <?php if (!empty($biz['phone'])): ?><div class="text-slate-600">Tel: <?= e($biz['phone']) ?></div><?php endif; ?>
+      <?php if (!empty($biz['pan_number']) || !empty($biz['vat_number'])): ?>
+        <div class="font-semibold text-slate-800 mt-1">
+          <?= e($biz['tax_registration_type']) ?> No: <?= e($biz['vat_number'] ?: $biz['pan_number']) ?>
+        </div>
+      <?php endif; ?>
+      <div class="mt-2 inline-block px-2.5 py-0.5 rounded bg-slate-100 text-slate-800 font-bold uppercase tracking-wider text-xs">
+        <?= (float) $sale['vat_amount'] > 0 ? 'TAX INVOICE (कर बीजक)' : 'SALES BILL' ?>
+      </div>
+      <?php if ($invoice['status'] === 'VOIDED'): ?>
+        <div class="mt-2 text-red-600 font-extrabold uppercase">*** VOIDED / CANCELLED ***</div>
+      <?php endif; ?>
     </div>
-    <?php if ($invoice['status'] === 'VOIDED'): ?>
-      <div class="mt-2 text-red-600 font-extrabold uppercase">*** VOIDED / CANCELLED ***</div>
+    <?php if (!empty($biz['logo_url']) && !$isThermal): ?>
+      <div class="w-16 shrink-0"></div>
     <?php endif; ?>
   </div>
 
@@ -92,6 +102,25 @@ $isThermal = ($_GET['mode'] ?? '') === 'thermal';
       <div class="flex justify-between text-xs font-bold text-amber-700"><span>Udhaar Due</span><span><?= e(money($sale['due_amount'], $cur)) ?></span></div>
     <?php endif; ?>
   </div>
+
+  <?php if (!$isThermal && (!empty($biz['stamp_url']) || !empty($biz['signature_url']))): ?>
+    <div class="mt-8 flex items-end justify-end gap-8">
+      <?php if (!empty($biz['stamp_url'])): ?>
+        <div class="text-center">
+          <img src="<?= url('/' . ltrim($biz['stamp_url'], '/')) ?>" alt="Stamp" class="h-28 w-auto max-w-[180px] object-contain mx-auto">
+          <div class="text-xs text-slate-600 mt-1">Company Stamp</div>
+        </div>
+      <?php endif; ?>
+      <div class="text-center">
+        <?php if (!empty($biz['signature_url'])): ?>
+          <img src="<?= url('/' . ltrim($biz['signature_url'], '/')) ?>" alt="Signature" class="h-24 w-auto max-w-[240px] object-contain mx-auto mb-1.5">
+        <?php else: ?>
+          <div class="h-16"></div>
+        <?php endif; ?>
+        <div class="border-t border-slate-400 pt-1 text-xs font-semibold text-slate-700 px-6">Authorized Signatory</div>
+      </div>
+    </div>
+  <?php endif; ?>
 
   <?php if (!empty($biz['invoice_footer'])): ?>
     <div class="mt-6 pt-4 border-t border-dashed border-slate-300 text-center text-xs text-slate-500">

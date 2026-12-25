@@ -8,17 +8,61 @@ $stab = $_GET['tab'] ?? 'business';
   <p class="text-sm text-slate-500">Manage business credentials, Nepal dual calendar, user security, and team access.</p>
 </div>
 
-<!-- 2-Tab Navigation (matches live app) -->
-<div class="inline-flex gap-1.5 bg-white border border-slate-200 rounded-xl p-1.5 mb-6">
-  <a href="<?= url('/app/settings?tab=business') ?>" class="px-4 py-1.5 rounded-lg text-sm font-semibold <?= $stab !== 'account' ? 'bg-blue-600 text-white shadow-sm' : 'text-slate-600 hover:bg-slate-100' ?>">
+<!-- 3-Tab Navigation -->
+<div class="inline-flex flex-wrap gap-1.5 bg-white border border-slate-200 rounded-xl p-1.5 mb-6">
+  <a href="<?= url('/app/settings?tab=business') ?>" class="px-4 py-1.5 rounded-lg text-sm font-semibold <?= !in_array($stab, ['account', 'branding'], true) ? 'bg-blue-600 text-white shadow-sm' : 'text-slate-600 hover:bg-slate-100' ?>">
     1. Business Profile
   </a>
+  <a href="<?= url('/app/settings?tab=branding') ?>" class="px-4 py-1.5 rounded-lg text-sm font-semibold <?= $stab === 'branding' ? 'bg-blue-600 text-white shadow-sm' : 'text-slate-600 hover:bg-slate-100' ?>">
+    2. Logo, Stamp &amp; Signature
+  </a>
   <a href="<?= url('/app/settings?tab=account') ?>" class="px-4 py-1.5 rounded-lg text-sm font-semibold <?= $stab === 'account' ? 'bg-blue-600 text-white shadow-sm' : 'text-slate-600 hover:bg-slate-100' ?>">
-    2. User Account &amp; Security
+    3. User Account &amp; Security
   </a>
 </div>
 
-<?php if ($stab === 'account'): ?>
+<?php if ($stab === 'branding'): ?>
+  <div class="grid md:grid-cols-3 gap-5">
+    <?php
+      $assets = [
+          ['logo', 'Business Logo', 'Appears top-left on all PDFs, Tax Invoices & Letterheads', $biz['logo_url'] ?? ''],
+          ['stamp', 'Company Stamp', 'Appears in the signature section on PDFs & Official Docs', $biz['stamp_url'] ?? ''],
+          ['signature', 'Authorized Signature', 'Authorized signatory image on PDFs, Invoices & Letters', $biz['signature_url'] ?? ''],
+      ];
+      foreach ($assets as [$kind, $heading, $desc, $path]):
+    ?>
+      <div class="card p-5 flex flex-col">
+        <h2 class="font-bold text-slate-900"><?= e($heading) ?> <span class="text-xs font-normal text-slate-500">(Max 2MB)</span></h2>
+        <p class="text-xs text-slate-600 mt-0.5 mb-4"><?= e($desc) ?></p>
+
+        <div class="h-32 rounded-lg border border-dashed border-slate-300 bg-slate-50 flex items-center justify-center p-3 mb-4 overflow-hidden">
+          <?php if ($path): ?>
+            <img src="<?= url('/' . ltrim($path, '/')) ?>" alt="<?= e($heading) ?>" class="max-h-full max-w-full object-contain">
+          <?php else: ?>
+            <span class="text-xs text-slate-500">No <?= e($kind) ?> uploaded</span>
+          <?php endif; ?>
+        </div>
+
+        <form method="POST" action="<?= url('/app/settings/branding') ?>" enctype="multipart/form-data" class="space-y-2.5 mt-auto">
+          <?= \App\Core\Csrf::field() ?>
+          <input type="hidden" name="kind" value="<?= e($kind) ?>">
+          <input type="file" name="image" accept="image/png,image/jpeg,image/webp" required class="block w-full text-xs text-slate-600 file:mr-2 file:py-1.5 file:px-3 file:rounded-md file:border-0 file:text-xs file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100">
+          <button type="submit" class="btn btn-primary btn-sm w-full">Upload <?= e(ucfirst($kind)) ?></button>
+        </form>
+
+        <?php if ($path): ?>
+          <form method="POST" action="<?= url('/app/settings/branding/remove') ?>" class="mt-2" data-confirm="Remove this <?= e($kind) ?>?">
+            <?= \App\Core\Csrf::field() ?>
+            <input type="hidden" name="kind" value="<?= e($kind) ?>">
+            <button type="submit" class="btn btn-secondary btn-sm w-full text-red-700 hover:bg-red-50">Remove</button>
+          </form>
+        <?php endif; ?>
+      </div>
+    <?php endforeach; ?>
+  </div>
+  <p class="mt-4 text-xs text-slate-600">Accepted formats: PNG (recommended with transparent background for Stamp &amp; Signature), JPG, or WEBP · Max 2 MB each.</p>
+
+<?php elseif ($stab === 'account'): ?>
   <div class="grid lg:grid-cols-2 gap-6 max-w-4xl">
     <div class="card p-6">
       <h2 class="font-bold text-slate-900 mb-4">Profile Details</h2>
