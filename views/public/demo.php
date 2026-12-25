@@ -19,7 +19,7 @@
       </button>
     </form>
     <p class="mt-3 text-center text-xs text-slate-500">
-      Or <a href="<?= url('/auth/signup') ?>" class="text-blue-600 font-medium hover:underline">create your own free business account</a>.
+      Or <a href="<?= url('/auth/signup') ?>" class="text-zinc-900 font-medium underline underline-offset-2 decoration-zinc-300 hover:decoration-zinc-900">create your own free business account</a>.
     </p>
   </div>
 </div>

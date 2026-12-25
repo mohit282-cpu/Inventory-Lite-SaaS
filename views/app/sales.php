@@ -41,7 +41,7 @@
         <?php else: ?>
           <?php foreach ($sales as $s): ?>
             <tr>
-              <td><a href="<?= url('/app/sales/' . $s['id']) ?>" class="font-mono text-xs font-semibold text-blue-600 hover:underline"><?= e($s['sale_number']) ?></a></td>
+              <td><a href="<?= url('/app/sales/' . $s['id']) ?>" class="font-mono text-xs font-semibold text-zinc-900 underline underline-offset-2 decoration-zinc-300 hover:decoration-zinc-900"><?= e($s['sale_number']) ?></a></td>
               <td class="font-mono text-xs text-slate-500"><?= e($s['invoice_number'] ?? '—') ?></td>
               <td><?= e($s['customer_name'] ?? 'Walk-in') ?></td>
               <td class="text-xs text-slate-500"><?= e(bs_date($s['created_at'])) ?></td>

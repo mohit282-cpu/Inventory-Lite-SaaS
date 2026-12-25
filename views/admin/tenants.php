@@ -96,7 +96,7 @@ $end = min($start + (int) $result['per_page'] - 1, (int) $result['total']);
             ?>
             <tr>
               <td>
-                <a href="<?= url('/admin/tenants/' . (int) $tenant['id']) ?>" class="text-sm font-semibold text-slate-900 hover:text-blue-700 hover:underline">
+                <a href="<?= url('/admin/tenants/' . (int) $tenant['id']) ?>" class="text-sm font-semibold text-slate-900 hover:text-zinc-900 underline underline-offset-2 decoration-zinc-300 hover:decoration-zinc-900">
                   <?= e($tenant['name']) ?>
                 </a>
                 <div class="text-xs text-slate-500">Owner: <?= e($tenant['owner_name']) ?> · <?= e($tenant['owner_email']) ?></div>

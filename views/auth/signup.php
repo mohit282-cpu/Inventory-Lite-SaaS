@@ -23,5 +23,5 @@
 </form>
 
 <p class="mt-5 text-center text-sm text-slate-600">
-  Already have an account? <a href="<?= url('/auth/login') ?>" class="text-blue-600 font-semibold hover:underline">Sign in</a>
+  Already have an account? <a href="<?= url('/auth/login') ?>" class="text-zinc-900 font-semibold underline underline-offset-2 decoration-zinc-300 hover:decoration-zinc-900">Sign in</a>
 </p>

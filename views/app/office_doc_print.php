@@ -9,7 +9,7 @@
 
 <div class="print-only-full card max-w-3xl mx-auto p-10 bg-white text-slate-900">
   <!-- Official Letterhead Header -->
-  <div class="flex items-start justify-between gap-4 border-b-2 border-blue-700 pb-5 mb-6">
+  <div class="flex items-start justify-between gap-4 border-b-2 border-zinc-900 pb-5 mb-6">
     <div class="flex items-start gap-4">
       <?php if (!empty($biz['logo_url'])): ?>
         <img src="<?= url('/' . ltrim($biz['logo_url'], '/')) ?>" alt="Logo" class="h-16 w-auto max-w-[140px] object-contain shrink-0">

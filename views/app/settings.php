@@ -9,14 +9,14 @@ $stab = $_GET['tab'] ?? 'business';
 </div>
 
 <!-- 3-Tab Navigation -->
-<div class="inline-flex flex-wrap gap-1.5 bg-white border border-slate-200 rounded-xl p-1.5 mb-6">
-  <a href="<?= url('/app/settings?tab=business') ?>" class="px-4 py-1.5 rounded-lg text-sm font-semibold <?= !in_array($stab, ['account', 'branding'], true) ? 'bg-blue-600 text-white shadow-sm' : 'text-slate-600 hover:bg-slate-100' ?>">
+<div class="inline-flex flex-wrap gap-1.5 bg-white border border-slate-200 rounded-lg p-1.5 mb-6">
+  <a href="<?= url('/app/settings?tab=business') ?>" class="px-4 py-1.5 rounded-lg text-sm font-semibold <?= !in_array($stab, ['account', 'branding'], true) ? 'bg-zinc-900 text-white' : 'text-slate-600 hover:bg-slate-100' ?>">
     1. Business Profile
   </a>
-  <a href="<?= url('/app/settings?tab=branding') ?>" class="px-4 py-1.5 rounded-lg text-sm font-semibold <?= $stab === 'branding' ? 'bg-blue-600 text-white shadow-sm' : 'text-slate-600 hover:bg-slate-100' ?>">
+  <a href="<?= url('/app/settings?tab=branding') ?>" class="px-4 py-1.5 rounded-lg text-sm font-semibold <?= $stab === 'branding' ? 'bg-zinc-900 text-white' : 'text-slate-600 hover:bg-slate-100' ?>">
     2. Logo, Stamp &amp; Signature
   </a>
-  <a href="<?= url('/app/settings?tab=account') ?>" class="px-4 py-1.5 rounded-lg text-sm font-semibold <?= $stab === 'account' ? 'bg-blue-600 text-white shadow-sm' : 'text-slate-600 hover:bg-slate-100' ?>">
+  <a href="<?= url('/app/settings?tab=account') ?>" class="px-4 py-1.5 rounded-lg text-sm font-semibold <?= $stab === 'account' ? 'bg-zinc-900 text-white' : 'text-slate-600 hover:bg-slate-100' ?>">
     3. User Account &amp; Security
   </a>
 </div>
@@ -131,11 +131,11 @@ $stab = $_GET['tab'] ?? 'business';
         <form method="POST" action="<?= url('/app/settings/calendar') ?>" class="space-y-4">
           <?= \App\Core\Csrf::field() ?>
           <div class="grid sm:grid-cols-2 gap-3 text-sm">
-            <label class="flex items-start gap-2.5 p-3 rounded-lg border cursor-pointer <?= ($biz['date_format'] ?? 'BS_AD') === 'BS_AD' ? 'border-blue-500 bg-blue-50/50' : 'border-slate-200' ?>">
+            <label class="flex items-start gap-2.5 p-3 rounded-lg border cursor-pointer <?= ($biz['date_format'] ?? 'BS_AD') === 'BS_AD' ? 'border-zinc-900 bg-blue-50/50' : 'border-slate-200' ?>">
               <input type="radio" name="date_format" value="BS_AD" <?= ($biz['date_format'] ?? 'BS_AD') === 'BS_AD' ? 'checked' : '' ?> class="mt-1">
               <span><strong>BS + AD Dual Display</strong><br><span class="text-xs text-slate-500"><?= e(\App\Core\BsDate::format(null, 'medium')) ?> BS (<?= date('M j, Y') ?> AD)</span></span>
             </label>
-            <label class="flex items-start gap-2.5 p-3 rounded-lg border cursor-pointer <?= ($biz['date_format'] ?? 'BS_AD') === 'BS_ONLY' ? 'border-blue-500 bg-blue-50/50' : 'border-slate-200' ?>">
+            <label class="flex items-start gap-2.5 p-3 rounded-lg border cursor-pointer <?= ($biz['date_format'] ?? 'BS_AD') === 'BS_ONLY' ? 'border-zinc-900 bg-blue-50/50' : 'border-slate-200' ?>">
               <input type="radio" name="date_format" value="BS_ONLY" <?= ($biz['date_format'] ?? 'BS_AD') === 'BS_ONLY' ? 'checked' : '' ?> class="mt-1">
               <span><strong>Bikram Sambat (BS) Only</strong><br><span class="text-xs text-slate-500"><?= e(\App\Core\BsDate::format(null, 'medium')) ?> BS</span></span>
             </label>

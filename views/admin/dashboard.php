@@ -26,7 +26,7 @@ $statusTotal = array_sum($status);
   <div class="card p-5">
     <div class="flex items-center justify-between">
       <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Workspaces</span>
-      <span class="w-8 h-8 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center"><i data-lucide="building-2" class="w-4 h-4"></i></span>
+      <span class="w-8 h-8 rounded-lg bg-zinc-100 text-zinc-700 flex items-center justify-center"><i data-lucide="building-2" class="w-4 h-4"></i></span>
     </div>
     <div class="mt-2.5 text-2xl font-bold text-slate-900"><?= (int) $stats['businesses'] ?></div>
     <div class="mt-1 text-xs text-slate-500">
@@ -150,7 +150,7 @@ $statusTotal = array_sum($status);
         <h2 class="font-semibold text-slate-900">Recent Platform Activity</h2>
         <p class="text-xs text-slate-500">Latest admin actions across the platform</p>
       </div>
-      <a href="<?= url('/admin/actions') ?>" class="text-xs text-blue-600 font-semibold hover:underline">View audit trail</a>
+      <a href="<?= url('/admin/actions') ?>" class="text-xs text-zinc-900 font-semibold underline underline-offset-2 decoration-zinc-300 hover:decoration-zinc-900">View audit trail</a>
     </div>
     <div class="table-wrap">
       <table class="data-table">

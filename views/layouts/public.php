@@ -16,10 +16,10 @@ $lang = \App\Core\I18n::locale();
   <header class="border-b border-slate-200/80 bg-white/90 backdrop-blur sticky top-0 z-40">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
       <a href="<?= url('/') ?>" class="flex items-center gap-2.5">
-        <div class="w-8 h-8 rounded-lg bg-blue-600 flex items-center justify-center text-white shadow-sm">
-          <i data-lucide="boxes" class="w-4 h-4"></i>
+        <div class="w-7 h-7 rounded-md bg-zinc-900 flex items-center justify-center text-white">
+          <i data-lucide="boxes" class="w-3.5 h-3.5"></i>
         </div>
-        <span class="font-bold text-lg tracking-tight text-slate-900">Inventory Lite</span>
+        <span class="font-bold text-[15px] tracking-tight text-zinc-900">Inventory Lite</span>
       </a>
       <nav class="hidden md:flex items-center gap-6 text-sm font-medium text-slate-600">
         <a href="<?= url('/#tour') ?>" class="hover:text-slate-900">Screenshots</a>

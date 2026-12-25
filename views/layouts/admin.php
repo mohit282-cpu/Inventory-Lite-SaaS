@@ -63,7 +63,7 @@ $nav = [
         </div>
       </div>
 
-      <div class="px-2.5 py-3 rounded-xl bg-slate-50 border border-slate-200/70">
+      <div class="px-2.5 py-3 rounded-lg bg-slate-50 border border-slate-200/70">
         <div class="flex items-center gap-2 text-[11px] text-slate-600">
           <i data-lucide="info" class="w-3.5 h-3.5 text-slate-400 shrink-0"></i>
           <span>Tenants are isolated businesses. All actions are audited.</span>
@@ -153,7 +153,7 @@ $nav = [
 
     <?php if ($impersonatingBusiness): ?>
       <div class="no-print px-4 md:px-6 pt-4">
-        <div class="rounded-xl bg-amber-50 border border-amber-300 px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-sm">
+        <div class="rounded-lg bg-amber-50 border border-amber-300 px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-sm">
           <div class="flex items-center gap-2 text-amber-900">
             <i data-lucide="eye" class="w-4 h-4 shrink-0"></i>
             <span><strong>Impersonation mode:</strong> you are viewing <strong><?= e($impersonatingBusiness['name'] ?? 'this workspace') ?></strong> as platform administrator.</span>

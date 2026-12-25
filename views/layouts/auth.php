@@ -14,7 +14,7 @@ $flashes = consume_flashes();
 </head>
 <body class="bg-slate-50 min-h-screen flex flex-col justify-center items-center p-4">
   <a href="<?= url('/') ?>" class="flex items-center gap-2.5 mb-6">
-    <div class="w-9 h-9 rounded-xl bg-blue-600 flex items-center justify-center text-white shadow-md">
+    <div class="w-9 h-9 rounded-lg bg-zinc-900 flex items-center justify-center text-white shadow-md">
       <i data-lucide="boxes" class="w-5 h-5"></i>
     </div>
     <div>

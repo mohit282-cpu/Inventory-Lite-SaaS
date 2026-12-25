@@ -16,9 +16,9 @@ $equity = $totalAssets - $totalLiabilities;
   </button>
 </div>
 
-<div class="no-print inline-flex flex-wrap gap-1.5 bg-white border border-slate-200 rounded-xl p-1.5 mb-6">
+<div class="no-print inline-flex flex-wrap gap-1.5 bg-white border border-slate-200 rounded-lg p-1.5 mb-6">
   <?php foreach (['pnl' => 'Profit & Loss', 'balance_sheet' => 'Balance Sheet', 'trial_balance' => 'Trial Balance', 'vat_schedules' => 'VAT Schedules (7-10)', 'expiry' => 'Expiry Alerts (' . count($expiring) . ')'] as $k => $lbl): ?>
-    <a href="<?= url('/app/reports?tab=' . $k) ?>" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold <?= $rtab === $k ? 'bg-blue-600 text-white shadow-sm' : 'text-slate-600 hover:bg-slate-100' ?>"><?= e($lbl) ?></a>
+    <a href="<?= url('/app/reports?tab=' . $k) ?>" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold <?= $rtab === $k ? 'bg-zinc-900 text-white' : 'text-slate-600 hover:bg-slate-100' ?>"><?= e($lbl) ?></a>
   <?php endforeach; ?>
 </div>
 

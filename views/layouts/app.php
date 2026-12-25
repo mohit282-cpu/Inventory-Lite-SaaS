@@ -107,12 +107,12 @@ $navGroups = [
   <aside class="no-print hidden md:flex flex-col w-[260px] bg-white border-r border-slate-200/90 shrink-0 min-h-screen sticky top-0 h-screen">
     <div class="h-14 px-4 flex items-center justify-between border-b border-slate-200/80 shrink-0">
       <a href="<?= url('/app/dashboard') ?>" class="flex items-center gap-2.5">
-        <div class="w-8 h-8 rounded-lg bg-blue-600 flex items-center justify-center text-white font-bold shadow-sm">
-          <i data-lucide="boxes" class="w-4 h-4"></i>
+        <div class="w-7 h-7 rounded-md bg-zinc-900 flex items-center justify-center text-white font-bold">
+          <i data-lucide="boxes" class="w-3.5 h-3.5"></i>
         </div>
         <div class="leading-tight">
-          <div class="font-bold text-slate-900 text-sm tracking-tight">Inventory Lite</div>
-          <div class="text-[11px] font-semibold text-blue-700 uppercase tracking-wider">Nepal SaaS · PHP</div>
+          <div class="font-bold text-zinc-900 text-[13px] tracking-tight">Inventory Lite</div>
+          <div class="text-[11px] font-medium text-zinc-500">Nepal Accounting</div>
         </div>
       </a>
     </div>
@@ -153,8 +153,8 @@ $navGroups = [
               <?php if (isset($item['roles']) && !in_array($role, $item['roles'], true)) continue; ?>
               <?php $active = is_active($item['href'], (bool) ($item['exact'] ?? false)); ?>
               <a href="<?= url($item['href']) ?>"
-                 class="flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-[13px] font-medium transition-colors <?= $active ? 'bg-blue-50 text-blue-700' : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900' ?>">
-                <i data-lucide="<?= e($item['icon']) ?>" class="w-4 h-4 shrink-0 <?= $active ? 'text-blue-600' : 'text-slate-400' ?>"></i>
+                 class="flex items-center gap-2.5 px-2.5 py-1.5 rounded-md text-[13px] font-medium transition-colors border-l-2 <?= $active ? 'border-zinc-900 bg-zinc-100 text-zinc-950 font-semibold' : 'border-transparent text-zinc-600 hover:bg-zinc-50 hover:text-zinc-900' ?>">
+                <i data-lucide="<?= e($item['icon']) ?>" class="w-4 h-4 shrink-0 <?= $active ? 'text-zinc-900' : 'text-zinc-400' ?>"></i>
                 <span class="truncate"><?= e($item['label']) ?></span>
               </a>
             <?php endforeach; ?>
@@ -257,7 +257,7 @@ $navGroups = [
             $__cls = match ($__a['level'] ?? 'info') {
                 'warning' => 'bg-amber-50 border-amber-200 text-amber-900',
                 'success' => 'bg-green-50 border-green-200 text-green-900',
-                default => 'bg-indigo-50 border-indigo-200 text-indigo-900',
+                default => 'bg-zinc-100 border-zinc-200 text-zinc-900',
             };
           ?>
           <div class="flex items-center gap-2.5 px-4 py-2 rounded-lg border text-xs <?= $__cls ?>">
@@ -291,7 +291,7 @@ $navGroups = [
     <!-- Page Content -->
     <main class="flex-1 p-4 md:p-6 max-w-[1440px] w-full mx-auto">
       <?php if ($impersonating): ?>
-        <div class="mb-4 rounded-xl bg-amber-50 border border-amber-300 px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-sm">
+        <div class="mb-4 rounded-lg bg-amber-50 border border-amber-300 px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-sm">
           <div class="flex items-center gap-2 text-amber-900">
             <i data-lucide="eye" class="w-4 h-4 shrink-0"></i>
             <span><strong>Impersonation mode:</strong> you are viewing <strong><?= e($biz['name'] ?? 'this workspace') ?></strong> as platform administrator.</span>

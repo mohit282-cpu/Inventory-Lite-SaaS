@@ -53,7 +53,7 @@
             <?php else: ?>
               <?php foreach ($sales as $s): ?>
                 <tr>
-                  <td><a href="<?= url('/app/sales/' . $s['id']) ?>" class="font-mono text-xs font-semibold text-blue-600 hover:underline"><?= e($s['sale_number']) ?></a></td>
+                  <td><a href="<?= url('/app/sales/' . $s['id']) ?>" class="font-mono text-xs font-semibold text-zinc-900 underline underline-offset-2 decoration-zinc-300 hover:decoration-zinc-900"><?= e($s['sale_number']) ?></a></td>
                   <td class="text-xs text-slate-500"><?= e(bs_date($s['created_at'])) ?></td>
                   <td class="text-right font-semibold"><?= e(money($s['total'], $cur)) ?></td>
                   <td class="text-right <?= (float) $s['due_amount'] > 0 ? 'text-amber-700 font-bold' : 'text-slate-400' ?>"><?= e(money($s['due_amount'], $cur)) ?></td>

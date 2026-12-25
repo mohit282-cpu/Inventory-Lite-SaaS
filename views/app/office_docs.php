@@ -56,7 +56,7 @@ $totalDocs = count($docs);
 
 <!-- 3 Top-Bordered Summary KPIs (matches reference) -->
 <div class="grid sm:grid-cols-3 gap-4 mb-5">
-  <div class="card p-4 border-t-4 border-t-blue-600">
+  <div class="card p-4 border-t-4 border-t-zinc-900">
     <div class="text-xs font-semibold uppercase tracking-wider text-slate-600">Total <?= e($meta['title'] === 'Proposal Writer' ? 'Proposals' : 'Documents') ?></div>
     <div class="mt-1.5 text-2xl font-extrabold text-blue-700"><?= $totalDocs ?></div>
   </div>
@@ -74,11 +74,11 @@ $totalDocs = count($docs);
 </div>
 
 <!-- Mode Tabs -->
-<div class="inline-flex gap-1.5 bg-white border border-slate-200 rounded-xl p-1 mb-5">
-  <a href="?tab=write" class="px-4 py-1.5 rounded-lg text-sm font-semibold <?= $mode === 'write' ? 'bg-blue-50 text-blue-700' : 'text-slate-600 hover:bg-slate-100' ?>">
+<div class="inline-flex gap-1.5 bg-white border border-slate-200 rounded-lg p-1 mb-5">
+  <a href="?tab=write" class="px-4 py-1.5 rounded-lg text-sm font-semibold <?= $mode === 'write' ? 'bg-zinc-100 text-zinc-900' : 'text-slate-600 hover:bg-slate-100' ?>">
     Write <?= e(ucfirst(strtolower($docType))) ?>
   </a>
-  <a href="?tab=list" class="px-4 py-1.5 rounded-lg text-sm font-semibold <?= $mode === 'list' ? 'bg-blue-50 text-blue-700' : 'text-slate-600 hover:bg-slate-100' ?>">
+  <a href="?tab=list" class="px-4 py-1.5 rounded-lg text-sm font-semibold <?= $mode === 'list' ? 'bg-zinc-100 text-zinc-900' : 'text-slate-600 hover:bg-slate-100' ?>">
     <?= e($meta['all']) ?> (<?= $totalDocs ?>)
   </a>
 </div>
@@ -201,7 +201,7 @@ $totalDocs = count($docs);
       <div class="p-6 md:p-8 bg-slate-100 overflow-x-auto">
         <div class="bg-white shadow-sm border border-slate-200 rounded-lg max-w-3xl mx-auto p-8">
           <!-- Live Letterhead Header -->
-          <div class="flex items-start justify-between gap-4 border-b-2 border-blue-700 pb-4 mb-5">
+          <div class="flex items-start justify-between gap-4 border-b-2 border-zinc-900 pb-4 mb-5">
             <div class="flex items-start gap-3.5">
               <?php if (!empty($biz['logo_url'])): ?>
                 <img src="<?= url('/' . ltrim($biz['logo_url'], '/')) ?>" alt="Logo" class="h-14 w-auto max-w-[130px] object-contain shrink-0">

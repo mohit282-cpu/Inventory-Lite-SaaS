@@ -38,7 +38,7 @@ $tabs = [
   <input type="hidden" name="tab" value="<?= e($activeTab) ?>">
   <div class="flex items-center justify-between mb-3">
     <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Audit &amp; Compliance Filters</span>
-    <a href="<?= url('/app/audit?tab=' . urlencode($activeTab)) ?>" class="text-xs text-blue-600 font-medium hover:underline">Reset Filters</a>
+    <a href="<?= url('/app/audit?tab=' . urlencode($activeTab)) ?>" class="text-xs text-zinc-900 font-medium underline underline-offset-2 decoration-zinc-300 hover:decoration-zinc-900">Reset Filters</a>
   </div>
   <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5">
     <div>
@@ -79,11 +79,11 @@ $tabs = [
 
 <!-- 16 Scrollable Tabs -->
 <div class="mb-5 overflow-x-auto pb-1">
-  <div class="inline-flex gap-1.5 bg-white border border-slate-200 rounded-xl p-1.5 min-w-max">
+  <div class="inline-flex gap-1.5 bg-white border border-slate-200 rounded-lg p-1.5 min-w-max">
     <?php foreach ($tabs as $key => $label): ?>
       <?php $qs = http_build_query(array_filter(array_merge($filters, ['tab' => $key]))); ?>
       <a href="<?= url('/app/audit?' . $qs) ?>"
-         class="px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition-colors <?= $activeTab === $key ? 'bg-blue-600 text-white shadow-sm' : 'text-slate-600 hover:bg-slate-100' ?>">
+         class="px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition-colors <?= $activeTab === $key ? 'bg-zinc-900 text-white' : 'text-slate-600 hover:bg-slate-100' ?>">
         <?= e($label) ?>
       </a>
     <?php endforeach; ?>

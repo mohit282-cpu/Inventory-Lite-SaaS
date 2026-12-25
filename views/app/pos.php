@@ -32,7 +32,7 @@ $cur = $biz['currency'] ?? 'NPR';
       <?php foreach ($products as $p): ?>
         <?php $out = (float) $p['stock_quantity'] <= 0; ?>
         <button type="button"
-                class="pos-item card p-3 text-left transition-all <?= $out ? 'opacity-50 cursor-not-allowed' : 'hover:border-blue-400 hover:shadow-md cursor-pointer' ?>"
+                class="pos-item card p-3 text-left transition-all <?= $out ? 'opacity-50 cursor-not-allowed' : 'hover:border-zinc-900 cursor-pointer' ?>"
                 data-id="<?= (int) $p['id'] ?>"
                 data-name="<?= e($p['name']) ?>"
                 data-sku="<?= e($p['sku']) ?>"
@@ -49,7 +49,7 @@ $cur = $biz['currency'] ?? 'NPR';
             </span>
           </div>
           <div class="text-sm font-semibold text-slate-900 line-clamp-2 min-h-[2.5rem]"><?= e($p['name']) ?></div>
-          <div class="mt-2 text-base font-bold text-blue-600"><?= e(money($p['selling_price'], $cur)) ?></div>
+          <div class="mt-2 text-base font-bold text-zinc-950 tabular-nums"><?= e(money($p['selling_price'], $cur)) ?></div>
         </button>
       <?php endforeach; ?>
     </div>
@@ -104,9 +104,9 @@ $cur = $biz['currency'] ?? 'NPR';
         </label>
         <span id="sumVat" class="font-medium">—</span>
       </div>
-      <div class="flex justify-between text-lg font-extrabold text-slate-900 pt-2 border-t border-slate-200">
+      <div class="flex justify-between text-lg font-bold text-zinc-950 pt-2 border-t border-zinc-200 tabular-nums">
         <span>Grand Total</span>
-        <span id="sumTotal" class="text-blue-600">Rs. 0.00</span>
+        <span id="sumTotal" class="text-zinc-950 tabular-nums">Rs. 0.00</span>
       </div>
     </div>
 

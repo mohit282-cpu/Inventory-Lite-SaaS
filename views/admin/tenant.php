@@ -49,7 +49,7 @@ $maxProducts = (int) ($subscription['max_products'] ?? 0);
 <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-5">
   <?php
   $metricCards = [
-      ['Users', (int) ($counts['users'] ?? 0), 'users', 'bg-blue-50 text-blue-600'],
+      ['Users', (int) ($counts['users'] ?? 0), 'users', 'bg-zinc-100 text-zinc-700'],
       ['Products', (int) ($counts['products'] ?? 0), 'package', 'bg-indigo-50 text-indigo-600'],
       ['Customers', (int) ($counts['customers'] ?? 0), 'users-round', 'bg-emerald-50 text-emerald-600'],
       ['Sales', (int) ($counts['sales'] ?? 0), 'receipt', 'bg-amber-50 text-amber-600'],

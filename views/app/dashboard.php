@@ -25,7 +25,7 @@ $topProducts = $metrics['top_products'] ?? [];
   <div class="card p-5">
     <div class="flex items-center justify-between">
       <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider"><?= e(t('today_sales')) ?></span>
-      <span class="w-8 h-8 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center"><i data-lucide="trending-up" class="w-4 h-4"></i></span>
+      <span class="w-8 h-8 rounded-lg bg-zinc-100 text-zinc-700 flex items-center justify-center"><i data-lucide="trending-up" class="w-4 h-4"></i></span>
     </div>
     <div class="mt-2.5 text-2xl font-bold text-slate-900"><?= e(money($metrics['today_sales'], $cur)) ?></div>
     <div class="mt-1 text-xs text-slate-500"><?= (int) $metrics['today_count'] > 0 ? (int) $metrics['today_count'] . ' sale(s) recorded today' : 'No sales recorded today' ?></div>
@@ -79,18 +79,18 @@ $topProducts = $metrics['top_products'] ?? [];
     <div class="mt-2.5 text-2xl font-bold text-amber-700"><?= e(money($metrics['total_udhaar'], $cur)) ?></div>
     <div class="mt-1 text-xs text-slate-500 flex items-center justify-between">
       <span>From <?= (int) $metrics['customer_count'] ?> registered customers</span>
-      <a href="<?= url('/app/credit') ?>" class="text-blue-600 font-semibold hover:underline">View Receivables</a>
+      <a href="<?= url('/app/credit') ?>" class="text-zinc-900 font-semibold underline underline-offset-2 decoration-zinc-300 hover:decoration-zinc-900">View Receivables</a>
     </div>
   </div>
 </div>
 
 <!-- Financial Notice Banner -->
-<div class="mb-6 px-4 py-3 rounded-xl bg-blue-50 border border-blue-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-sm">
-  <div class="flex items-center gap-2.5 text-blue-900">
+<div class="mb-6 px-4 py-3 rounded-lg bg-zinc-50 border border-zinc-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-sm">
+  <div class="flex items-center gap-2.5 text-zinc-800">
     <i data-lucide="info" class="w-4 h-4 text-blue-600 shrink-0"></i>
     <span><strong>Notice:</strong> Dashboard profit is an estimate based on sales, COGS, and expenses. For detailed financial records, open Audit &amp; Compliance.</span>
   </div>
-  <a href="<?= url('/app/audit') ?>" class="text-xs font-semibold text-blue-700 hover:underline whitespace-nowrap">View Financial Details &rarr;</a>
+  <a href="<?= url('/app/audit') ?>" class="text-xs font-semibold text-zinc-900 underline underline-offset-2 decoration-zinc-300 hover:decoration-zinc-900 whitespace-nowrap">View Financial Details &rarr;</a>
 </div>
 
 <!-- Charts Row: Revenue Trend + Payment Methods Share -->
@@ -142,7 +142,7 @@ $topProducts = $metrics['top_products'] ?? [];
         <h2 class="font-semibold text-slate-900">Top-Selling Products</h2>
         <p class="text-xs text-slate-500">Highest revenue catalog items</p>
       </div>
-      <a href="<?= url('/app/products') ?>" class="text-xs text-blue-600 font-medium hover:underline">Catalog</a>
+      <a href="<?= url('/app/products') ?>" class="text-xs text-zinc-900 font-medium underline underline-offset-2 decoration-zinc-300 hover:decoration-zinc-900">Catalog</a>
     </div>
     <?php if (empty($topProducts)): ?>
       <div class="py-8 text-center text-sm text-slate-400">No product sales yet.</div>
@@ -151,7 +151,7 @@ $topProducts = $metrics['top_products'] ?? [];
         <?php foreach ($topProducts as $idx => $tp): ?>
           <div class="py-2.5 flex items-center justify-between gap-3">
             <div class="flex items-center gap-3 min-w-0">
-              <span class="w-6 h-6 rounded-full bg-blue-50 text-blue-700 text-xs font-bold flex items-center justify-center shrink-0"><?= $idx + 1 ?></span>
+              <span class="w-6 h-6 rounded-full bg-zinc-100 text-zinc-900 text-xs font-bold flex items-center justify-center shrink-0"><?= $idx + 1 ?></span>
               <span class="text-sm font-semibold text-slate-900 truncate"><?= e($tp['name']) ?></span>
             </div>
             <div class="text-right shrink-0">
@@ -167,7 +167,7 @@ $topProducts = $metrics['top_products'] ?? [];
   <div class="card p-5 flex flex-col">
     <div class="flex items-center justify-between mb-3">
       <h2 class="font-semibold text-slate-900">Low Stock Alerts</h2>
-      <a href="<?= url('/app/stock') ?>" class="text-xs text-blue-600 font-medium hover:underline">View Inventory &rarr;</a>
+      <a href="<?= url('/app/stock') ?>" class="text-xs text-zinc-900 font-medium underline underline-offset-2 decoration-zinc-300 hover:decoration-zinc-900">View Inventory &rarr;</a>
     </div>
     <?php if (empty($lowStock)): ?>
       <div class="flex-1 flex flex-col items-center justify-center text-center py-8 text-slate-500">
@@ -198,7 +198,7 @@ $topProducts = $metrics['top_products'] ?? [];
         <h2 class="font-semibold text-slate-900">Recent Sales Activity</h2>
         <p class="text-xs text-slate-500">Latest orders recorded at the POS counter</p>
       </div>
-      <a href="<?= url('/app/sales') ?>" class="text-xs text-blue-600 font-medium hover:underline">View All</a>
+      <a href="<?= url('/app/sales') ?>" class="text-xs text-zinc-900 font-medium underline underline-offset-2 decoration-zinc-300 hover:decoration-zinc-900">View All</a>
     </div>
     <div class="table-wrap">
       <table class="data-table">
@@ -218,7 +218,7 @@ $topProducts = $metrics['top_products'] ?? [];
           <?php else: ?>
             <?php foreach ($recentSales as $s): ?>
               <tr>
-                <td><a href="<?= url('/app/sales/' . $s['id']) ?>" class="font-mono text-xs font-semibold text-blue-600 hover:underline"><?= e($s['sale_number']) ?></a></td>
+                <td><a href="<?= url('/app/sales/' . $s['id']) ?>" class="font-mono text-xs font-semibold text-zinc-900 underline underline-offset-2 decoration-zinc-300 hover:decoration-zinc-900"><?= e($s['sale_number']) ?></a></td>
                 <td class="text-right font-semibold"><?= e(money($s['total'], $cur)) ?></td>
                 <td class="text-right text-slate-600"><?= e(money($s['paid_amount'], $cur)) ?></td>
                 <td><span class="badge badge-slate"><?= e($s['payment_method']) ?></span></td>
@@ -245,7 +245,7 @@ $topProducts = $metrics['top_products'] ?? [];
   <div class="card overflow-hidden">
     <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
       <h2 class="font-semibold text-slate-900">Top Udhaar Balances</h2>
-      <a href="<?= url('/app/credit') ?>" class="text-xs text-blue-600 font-medium hover:underline">Collect</a>
+      <a href="<?= url('/app/credit') ?>" class="text-xs text-zinc-900 font-medium underline underline-offset-2 decoration-zinc-300 hover:decoration-zinc-900">Collect</a>
     </div>
     <div class="divide-y divide-slate-100 px-5">
       <?php if (empty($topDebtors)): ?>
@@ -278,9 +278,9 @@ document.addEventListener('DOMContentLoaded', () => {
         datasets: [{
           label: 'Sales',
           data: <?= json_encode($metrics['trend_series']) ?>,
-          backgroundColor: 'rgba(37, 99, 235, 0.85)',
-          borderRadius: 6,
-          maxBarThickness: 42,
+          backgroundColor: '#18181b',
+          borderRadius: 4,
+          maxBarThickness: 38,
         }]
       },
       options: {
@@ -304,7 +304,7 @@ document.addEventListener('DOMContentLoaded', () => {
         labels: ch.map(c => c.label),
         datasets: [{
           data: ch.map(c => c.total),
-          backgroundColor: ['#2563eb', '#16a34a', '#7c3aed', '#d97706', '#0891b2', '#dc2626', '#64748b'],
+          backgroundColor: ['#18181b', '#047857', '#b45309', '#1d4ed8', '#52525b', '#71717a', '#a1a1aa'],
           borderWidth: 2,
           borderColor: '#ffffff',
         }]

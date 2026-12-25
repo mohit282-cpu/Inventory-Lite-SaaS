@@ -28,5 +28,5 @@
 </form>
 
 <p class="mt-5 text-center text-sm text-slate-600">
-  Don&rsquo;t have an account? <a href="<?= url('/auth/signup') ?>" class="text-blue-600 font-semibold hover:underline">Create account</a>
+  Don&rsquo;t have an account? <a href="<?= url('/auth/signup') ?>" class="text-zinc-900 font-semibold underline underline-offset-2 decoration-zinc-300 hover:decoration-zinc-900">Create account</a>
 </p>

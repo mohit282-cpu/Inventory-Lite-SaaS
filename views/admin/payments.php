@@ -34,7 +34,7 @@
         <?php else: foreach ($payments as $p): ?>
           <tr>
             <td class="text-xs text-slate-500 whitespace-nowrap"><?= e(date('Y-m-d H:i', strtotime($p['paid_at']))) ?></td>
-            <td class="font-semibold text-slate-900"><a href="<?= url('/admin/tenants/' . $p['business_id']) ?>" class="text-blue-600 hover:underline"><?= e($p['business_name']) ?></a></td>
+            <td class="font-semibold text-slate-900"><a href="<?= url('/admin/tenants/' . $p['business_id']) ?>" class="text-zinc-900 underline underline-offset-2 decoration-zinc-300 hover:decoration-zinc-900"><?= e($p['business_name']) ?></a></td>
             <td><span class="badge badge-slate"><?= e($p['payment_method']) ?></span></td>
             <td class="font-mono text-xs text-slate-500"><?= e($p['reference_number'] ?? '—') ?></td>
             <td class="text-xs text-slate-500"><?= e($p['notes'] ?? '—') ?></td>
