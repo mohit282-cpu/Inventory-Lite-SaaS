@@ -6,16 +6,16 @@ $topProducts = $metrics['top_products'] ?? [];
 ?>
 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
   <div>
-    <div class="text-[11px] font-semibold uppercase tracking-wider text-blue-600 mb-0.5">Dashboard Overview</div>
-    <h1 class="text-2xl font-bold text-slate-900 tracking-tight">Welcome back, <?= e(\App\Core\Auth::user()['name'] ?? 'Store Owner') ?></h1>
-    <p class="text-sm text-slate-500">Here&rsquo;s what&rsquo;s happening with <strong><?= e($biz['name'] ?? '') ?></strong> today · <?= e(\App\Core\BsDate::format(null, 'medium')) ?> BS</p>
+    <div class="text-[11px] font-semibold uppercase tracking-wider text-blue-600 mb-0.5"><?= e(t('dash_eyebrow')) ?></div>
+    <h1 class="text-2xl font-bold text-slate-900 tracking-tight"><?= e(t('welcome_back')) ?>, <?= e(\App\Core\Auth::user()['name'] ?? 'Store Owner') ?></h1>
+    <p class="text-sm text-slate-500"><?= e(t('dash_sub')) ?> <strong><?= e($biz['name'] ?? '') ?></strong> <?= e(t('today_label')) ?> · <?= e(\App\Core\I18n::locale() === 'ne' ? \App\Core\BsDate::format(null, 'ne') : \App\Core\BsDate::format(null, 'medium')) ?> BS</p>
   </div>
   <div class="flex items-center gap-2">
     <a href="<?= url('/app/products') ?>" class="btn btn-secondary btn-sm">
-      <i data-lucide="package-plus" class="w-4 h-4"></i> Add Product
+      <i data-lucide="package-plus" class="w-4 h-4"></i> <?= e(t('add_product')) ?>
     </a>
     <a href="<?= url('/app/sales/new') ?>" class="btn btn-primary btn-sm">
-      <i data-lucide="shopping-cart" class="w-4 h-4"></i> Open POS Terminal
+      <i data-lucide="shopping-cart" class="w-4 h-4"></i> <?= e(t('open_pos')) ?>
     </a>
   </div>
 </div>
@@ -33,7 +33,7 @@ $topProducts = $metrics['top_products'] ?? [];
 
   <div class="card p-5">
     <div class="flex items-center justify-between">
-      <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">This Month&rsquo;s Sales</span>
+      <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider"><?= e(t('month_sales')) ?></span>
       <span class="w-8 h-8 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center"><i data-lucide="calendar-check" class="w-4 h-4"></i></span>
     </div>
     <div class="mt-2.5 text-2xl font-bold text-slate-900"><?= e(money($metrics['month_sales'], $cur)) ?></div>
@@ -42,7 +42,7 @@ $topProducts = $metrics['top_products'] ?? [];
 
   <div class="card p-5">
     <div class="flex items-center justify-between">
-      <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Cataloged Products</span>
+      <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider"><?= e(t('cataloged_products')) ?></span>
       <span class="w-8 h-8 rounded-lg bg-slate-100 text-slate-600 flex items-center justify-center"><i data-lucide="package" class="w-4 h-4"></i></span>
     </div>
     <div class="mt-2.5 text-2xl font-bold text-slate-900"><?= (int) $metrics['sku_count'] ?></div>
@@ -55,7 +55,7 @@ $topProducts = $metrics['top_products'] ?? [];
 
   <div class="card p-5">
     <div class="flex items-center justify-between">
-      <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Today&rsquo;s Expenses</span>
+      <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider"><?= e(t('today_expenses')) ?></span>
       <span class="w-8 h-8 rounded-lg bg-rose-50 text-rose-600 flex items-center justify-center"><i data-lucide="arrow-down-right" class="w-4 h-4"></i></span>
     </div>
     <div class="mt-2.5 text-2xl font-bold text-slate-900"><?= e(money($metrics['today_expenses'], $cur)) ?></div>
@@ -73,7 +73,7 @@ $topProducts = $metrics['top_products'] ?? [];
 
   <div class="card p-5">
     <div class="flex items-center justify-between">
-      <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Outstanding Dues (Udhar)</span>
+      <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider"><?= e(t('total_udhaar')) ?></span>
       <span class="w-8 h-8 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center"><i data-lucide="wallet" class="w-4 h-4"></i></span>
     </div>
     <div class="mt-2.5 text-2xl font-bold text-amber-700"><?= e(money($metrics['total_udhaar'], $cur)) ?></div>
@@ -88,9 +88,9 @@ $topProducts = $metrics['top_products'] ?? [];
 <div class="mb-6 px-4 py-3 rounded-lg bg-zinc-50 border border-zinc-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-sm">
   <div class="flex items-center gap-2.5 text-zinc-800">
     <i data-lucide="info" class="w-4 h-4 text-blue-600 shrink-0"></i>
-    <span><strong>Notice:</strong> Dashboard profit is an estimate based on sales, COGS, and expenses. For detailed financial records, open Audit &amp; Compliance.</span>
+    <span><strong><?= e(t('notice_label')) ?></strong> <?= e(t('dash_notice')) ?></span>
   </div>
-  <a href="<?= url('/app/audit') ?>" class="text-xs font-semibold text-zinc-900 underline underline-offset-2 decoration-zinc-300 hover:decoration-zinc-900 whitespace-nowrap">View Financial Details &rarr;</a>
+  <a href="<?= url('/app/audit') ?>" class="text-xs font-semibold text-zinc-900 underline underline-offset-2 decoration-zinc-300 hover:decoration-zinc-900 whitespace-nowrap"><?= e(t('view_financial_details')) ?> &rarr;</a>
 </div>
 
 <!-- Charts Row: Revenue Trend + Payment Methods Share -->
@@ -98,8 +98,8 @@ $topProducts = $metrics['top_products'] ?? [];
   <div class="card p-5 lg:col-span-2">
     <div class="flex items-center justify-between mb-4">
       <div>
-        <h2 class="font-semibold text-slate-900">Sales Revenue Trend</h2>
-        <p class="text-xs text-slate-500">Daily sales breakdown &bull; Last 7 Days</p>
+        <h2 class="font-semibold text-slate-900"><?= e(t('sales_trend')) ?></h2>
+        <p class="text-xs text-slate-500"><?= e(t('sales_trend_sub')) ?></p>
       </div>
       <span class="badge badge-blue"><?= e($cur) ?></span>
     </div>
@@ -110,8 +110,8 @@ $topProducts = $metrics['top_products'] ?? [];
 
   <div class="card p-5 flex flex-col">
     <div class="mb-3">
-      <h2 class="font-semibold text-slate-900">Payment Methods</h2>
-      <p class="text-xs text-slate-500">Sales volume by payment channel</p>
+      <h2 class="font-semibold text-slate-900"><?= e(t('payment_methods')) ?></h2>
+      <p class="text-xs text-slate-500"><?= e(t('payment_methods_sub')) ?></p>
     </div>
     <?php if (empty($channels)): ?>
       <div class="flex-1 flex items-center justify-center text-sm text-slate-400 py-8">No payment data yet.</div>
@@ -139,8 +139,8 @@ $topProducts = $metrics['top_products'] ?? [];
   <div class="card p-5">
     <div class="flex items-center justify-between mb-4">
       <div>
-        <h2 class="font-semibold text-slate-900">Top-Selling Products</h2>
-        <p class="text-xs text-slate-500">Highest revenue catalog items</p>
+        <h2 class="font-semibold text-slate-900"><?= e(t('top_products')) ?></h2>
+        <p class="text-xs text-slate-500"><?= e(t('top_products_sub')) ?></p>
       </div>
       <a href="<?= url('/app/products') ?>" class="text-xs text-zinc-900 font-medium underline underline-offset-2 decoration-zinc-300 hover:decoration-zinc-900">Catalog</a>
     </div>
@@ -166,7 +166,7 @@ $topProducts = $metrics['top_products'] ?? [];
 
   <div class="card p-5 flex flex-col">
     <div class="flex items-center justify-between mb-3">
-      <h2 class="font-semibold text-slate-900">Low Stock Alerts</h2>
+      <h2 class="font-semibold text-slate-900"><?= e(t('low_stock_alerts')) ?></h2>
       <a href="<?= url('/app/stock') ?>" class="text-xs text-zinc-900 font-medium underline underline-offset-2 decoration-zinc-300 hover:decoration-zinc-900">View Inventory &rarr;</a>
     </div>
     <?php if (empty($lowStock)): ?>
@@ -195,8 +195,8 @@ $topProducts = $metrics['top_products'] ?? [];
   <div class="card lg:col-span-2 overflow-hidden">
     <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
       <div>
-        <h2 class="font-semibold text-slate-900">Recent Sales Activity</h2>
-        <p class="text-xs text-slate-500">Latest orders recorded at the POS counter</p>
+        <h2 class="font-semibold text-slate-900"><?= e(t('recent_sales')) ?></h2>
+        <p class="text-xs text-slate-500"><?= e(t('recent_sales_sub')) ?></p>
       </div>
       <a href="<?= url('/app/sales') ?>" class="text-xs text-zinc-900 font-medium underline underline-offset-2 decoration-zinc-300 hover:decoration-zinc-900">View All</a>
     </div>
@@ -244,7 +244,7 @@ $topProducts = $metrics['top_products'] ?? [];
 
   <div class="card overflow-hidden">
     <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
-      <h2 class="font-semibold text-slate-900">Top Udhaar Balances</h2>
+      <h2 class="font-semibold text-slate-900"><?= e(t('top_debtors')) ?></h2>
       <a href="<?= url('/app/credit') ?>" class="text-xs text-zinc-900 font-medium underline underline-offset-2 decoration-zinc-300 hover:decoration-zinc-900">Collect</a>
     </div>
     <div class="divide-y divide-slate-100 px-5">

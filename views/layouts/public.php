@@ -25,21 +25,21 @@ $lang = \App\Core\I18n::locale();
         <span class="font-bold text-[15px] tracking-tight text-zinc-900">Inventory Lite</span>
       </a>
       <nav class="hidden md:flex items-center gap-6 text-sm font-medium text-slate-600">
-        <a href="<?= url('/#tour') ?>" class="hover:text-slate-900">Screenshots</a>
-        <a href="<?= url('/#modules') ?>" class="hover:text-slate-900">Features</a>
-        <a href="<?= url('/#pricing') ?>" class="hover:text-slate-900">Pricing</a>
-        <a href="<?= url('/#faq') ?>" class="hover:text-slate-900">FAQ</a>
-        <a href="<?= url('/demo') ?>" class="hover:text-slate-900">Live Demo</a>
+        <a href="<?= url('/#tour') ?>" class="hover:text-slate-900"><?= e(t('nav_screenshots')) ?></a>
+        <a href="<?= url('/#modules') ?>" class="hover:text-slate-900"><?= e(t('nav_features')) ?></a>
+        <a href="<?= url('/#pricing') ?>" class="hover:text-slate-900"><?= e(t('nav_pricing')) ?></a>
+        <a href="<?= url('/#faq') ?>" class="hover:text-slate-900"><?= e(t('nav_faq')) ?></a>
+        <a href="<?= url('/demo') ?>" class="hover:text-slate-900"><?= e(t('nav_demo')) ?></a>
       </nav>
       <div class="flex items-center gap-2.5">
         <a href="<?= url('/lang/' . ($lang === 'en' ? 'ne' : 'en')) ?>" class="btn btn-secondary btn-sm text-xs">
           <?= $lang === 'en' ? 'नेपाली' : 'EN' ?>
         </a>
         <?php if (\App\Core\Auth::check()): ?>
-          <a href="<?= url('/app/dashboard') ?>" class="btn btn-primary btn-sm">Open App</a>
+          <a href="<?= url('/app/dashboard') ?>" class="btn btn-primary btn-sm"><?= e(t('nav_open_app')) ?></a>
         <?php else: ?>
-          <a href="<?= url('/auth/login') ?>" class="btn btn-secondary btn-sm">Sign In</a>
-          <a href="<?= url('/auth/signup') ?>" class="btn btn-primary btn-sm">Start Free</a>
+          <a href="<?= url('/auth/login') ?>" class="btn btn-secondary btn-sm"><?= e(t('nav_signin')) ?></a>
+          <a href="<?= url('/auth/signup') ?>" class="btn btn-primary btn-sm"><?= e(t('nav_start_free')) ?></a>
         <?php endif; ?>
       </div>
     </div>

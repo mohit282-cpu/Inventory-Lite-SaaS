@@ -13,31 +13,31 @@ $flashes = consume_flashes();
 
 $navGroups = [
     [
-        'label' => 'WORKSPACE',
+        'label' => t('grp_workspace'),
         'items' => [
             ['label' => t('dashboard'), 'href' => '/app/dashboard', 'icon' => 'layout-dashboard', 'exact' => false],
         ],
     ],
     [
-        'label' => 'SALES',
+        'label' => t('grp_sales'),
         'items' => [
             ['label' => t('pos_terminal'), 'href' => '/app/sales/new', 'icon' => 'shopping-cart', 'exact' => true],
-            ['label' => 'Quotations / Estimates', 'href' => '/app/quotations', 'icon' => 'file-spreadsheet', 'exact' => false],
+            ['label' => t('quotations'), 'href' => '/app/quotations', 'icon' => 'file-spreadsheet', 'exact' => false],
             ['label' => t('sales_invoices'), 'href' => '/app/sales', 'icon' => 'receipt', 'exact' => true],
             ['label' => t('customers'), 'href' => '/app/customers', 'icon' => 'users', 'exact' => false],
-            ['label' => 'Party Ledger', 'href' => '/app/party-ledger', 'icon' => 'book-user', 'exact' => false],
+            ['label' => t('party_ledger'), 'href' => '/app/party-ledger', 'icon' => 'book-user', 'exact' => false],
             ['label' => t('udhaar'), 'href' => '/app/credit', 'icon' => 'wallet', 'exact' => false],
         ],
     ],
     [
-        'label' => 'PURCHASING',
+        'label' => t('grp_purchasing'),
         'items' => [
             ['label' => t('purchases'), 'href' => '/app/purchases', 'icon' => 'shopping-bag', 'roles' => ['owner', 'admin', 'auditor']],
             ['label' => t('suppliers'), 'href' => '/app/suppliers', 'icon' => 'truck', 'roles' => ['owner', 'admin', 'auditor']],
         ],
     ],
     [
-        'label' => 'INVENTORY',
+        'label' => t('grp_inventory'),
         'items' => [
             ['label' => t('products'), 'href' => '/app/products', 'icon' => 'package', 'exact' => false],
             ['label' => t('categories'), 'href' => '/app/categories', 'icon' => 'folder-tree', 'exact' => false],
@@ -45,31 +45,31 @@ $navGroups = [
         ],
     ],
     [
-        'label' => 'FINANCE',
+        'label' => t('grp_finance'),
         'items' => [
-            ['label' => 'Income & Expense', 'href' => '/app/income-expense', 'icon' => 'arrow-left-right', 'roles' => ['owner', 'admin', 'auditor']],
-            ['label' => 'Vouchers & Cash/Bank', 'href' => '/app/vouchers', 'icon' => 'book-open', 'roles' => ['owner', 'admin', 'auditor']],
-            ['label' => 'Recurring', 'href' => '/app/recurring', 'icon' => 'repeat', 'roles' => ['owner', 'admin', 'auditor']],
-            ['label' => 'Payroll', 'href' => '/app/payroll', 'icon' => 'users-round', 'roles' => ['owner', 'admin', 'auditor']],
-            ['label' => 'Other Income', 'href' => '/app/incomes', 'icon' => 'trending-up', 'roles' => ['owner', 'admin', 'auditor']],
+            ['label' => t('income_expense'), 'href' => '/app/income-expense', 'icon' => 'arrow-left-right', 'roles' => ['owner', 'admin', 'auditor']],
+            ['label' => t('vouchers'), 'href' => '/app/vouchers', 'icon' => 'book-open', 'roles' => ['owner', 'admin', 'auditor']],
+            ['label' => t('recurring'), 'href' => '/app/recurring', 'icon' => 'repeat', 'roles' => ['owner', 'admin', 'auditor']],
+            ['label' => t('payroll'), 'href' => '/app/payroll', 'icon' => 'users-round', 'roles' => ['owner', 'admin', 'auditor']],
+            ['label' => t('other_income'), 'href' => '/app/incomes', 'icon' => 'trending-up', 'roles' => ['owner', 'admin', 'auditor']],
             ['label' => t('expenses'), 'href' => '/app/expenses', 'icon' => 'banknote', 'roles' => ['owner', 'admin', 'auditor']],
             ['label' => t('tax_invoices'), 'href' => '/app/invoices', 'icon' => 'file-text', 'exact' => false],
             ['label' => t('assets'), 'href' => '/app/assets', 'icon' => 'monitor', 'roles' => ['owner', 'admin', 'auditor']],
         ],
     ],
     [
-        'label' => 'OFFICE',
+        'label' => t('grp_office'),
         'items' => [
-            ['label' => 'Report Center', 'href' => '/app/reports', 'icon' => 'bar-chart-3', 'roles' => ['owner', 'admin', 'auditor']],
-            ['label' => 'Proposal Writer', 'href' => '/app/proposals', 'icon' => 'file-signature', 'roles' => ['owner', 'admin', 'staff']],
-            ['label' => 'Official Letterhead', 'href' => '/app/letterhead', 'icon' => 'mail', 'roles' => ['owner', 'admin', 'staff']],
-            ['label' => 'Memo & Notice', 'href' => '/app/memos', 'icon' => 'scroll-text', 'roles' => ['owner', 'admin', 'staff']],
+            ['label' => t('report_center'), 'href' => '/app/reports', 'icon' => 'bar-chart-3', 'roles' => ['owner', 'admin', 'auditor']],
+            ['label' => t('proposal_writer'), 'href' => '/app/proposals', 'icon' => 'file-signature', 'roles' => ['owner', 'admin', 'staff']],
+            ['label' => t('letterhead'), 'href' => '/app/letterhead', 'icon' => 'mail', 'roles' => ['owner', 'admin', 'staff']],
+            ['label' => t('memos'), 'href' => '/app/memos', 'icon' => 'scroll-text', 'roles' => ['owner', 'admin', 'staff']],
         ],
     ],
     [
-        'label' => 'ADMINISTRATION',
+        'label' => t('grp_admin'),
         'items' => [
-            ['label' => 'Team & Access', 'href' => '/app/team', 'icon' => 'users', 'roles' => ['owner', 'admin']],
+            ['label' => t('team_access'), 'href' => '/app/team', 'icon' => 'users', 'roles' => ['owner', 'admin']],
             ['label' => t('audit_compliance'), 'href' => '/app/audit', 'icon' => 'shield-check', 'roles' => ['owner', 'admin', 'auditor']],
             ['label' => t('settings'), 'href' => '/app/settings', 'icon' => 'settings', 'roles' => ['owner', 'admin']],
         ],
@@ -115,7 +115,7 @@ $navGroups = [
         </div>
         <div class="leading-tight">
           <div class="font-bold text-zinc-900 text-[13px] tracking-tight">Inventory Lite</div>
-          <div class="text-[11px] font-medium text-zinc-500">Nepal Accounting</div>
+          <div class="text-[11px] font-medium text-zinc-500"><?= e(t('brand_sub')) ?></div>
         </div>
       </a>
     </div>
@@ -223,9 +223,9 @@ $navGroups = [
         </button>
         <div class="hidden sm:flex items-center gap-2 text-xs text-slate-600 bg-slate-100 px-2.5 py-1 rounded-full">
           <i data-lucide="calendar" class="w-3.5 h-3.5 text-blue-600"></i>
-          <span class="font-medium"><?= e(BsDate::format(null, 'medium')) ?> BS</span>
+          <span class="font-medium"><?= e($lang === 'ne' ? BsDate::format(null, 'ne') : BsDate::format(null, 'medium')) ?> BS</span>
           <span class="text-slate-400">·</span>
-          <span>FY <?= e(BsDate::currentFiscalYear()) ?></span>
+          <span><?= e(t('fy_short')) ?> <?= e($lang === 'ne' ? BsDate::toNepaliDigits(BsDate::currentFiscalYear()) : BsDate::currentFiscalYear()) ?></span>
         </div>
       </div>
 
