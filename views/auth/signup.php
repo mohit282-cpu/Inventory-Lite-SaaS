@@ -1,4 +1,4 @@
-<!-- Step Progress (1 of 2) -->
+<!-- Step Progress (1 of 3) -->
 <div class="flex items-center gap-2 text-xs font-medium mb-6">
   <span class="inline-flex items-center gap-1.5 text-zinc-950 font-semibold">
     <span class="w-5 h-5 rounded-full bg-zinc-900 text-white text-xs flex items-center justify-center">1</span>
@@ -7,7 +7,12 @@
   <span class="flex-1 h-px bg-zinc-200"></span>
   <span class="inline-flex items-center gap-1.5 text-zinc-400">
     <span class="w-5 h-5 rounded-full border border-zinc-300 text-xs flex items-center justify-center">2</span>
-    Business Setup
+    Plan
+  </span>
+  <span class="flex-1 h-px bg-zinc-200"></span>
+  <span class="inline-flex items-center gap-1.5 text-zinc-400">
+    <span class="w-5 h-5 rounded-full border border-zinc-300 text-xs flex items-center justify-center">3</span>
+    Business
   </span>
 </div>
 

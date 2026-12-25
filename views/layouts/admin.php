@@ -13,10 +13,13 @@ $nav = [
     ['label' => 'Overview', 'href' => '/admin/dashboard', 'icon' => 'layout-dashboard', 'exact' => true],
     ['label' => 'Tenants', 'href' => '/admin/tenants', 'icon' => 'building-2'],
     ['label' => 'Users', 'href' => '/admin/users', 'icon' => 'users'],
+    ['label' => 'Subscriptions', 'href' => '/admin/subscriptions', 'icon' => 'repeat'],
     ['label' => 'Plans & Pricing', 'href' => '/admin/plans', 'icon' => 'layers'],
     ['label' => 'SaaS Billing', 'href' => '/admin/payments', 'icon' => 'credit-card'],
     ['label' => 'Announcements', 'href' => '/admin/announcements', 'icon' => 'megaphone'],
+    ['label' => 'Leads & Inquiries', 'href' => '/admin/leads', 'icon' => 'inbox'],
     ['label' => 'Audit Trail', 'href' => '/admin/actions', 'icon' => 'shield-alert'],
+    ['label' => 'System Health', 'href' => '/admin/settings', 'icon' => 'activity'],
 ];
 ?>
 <!DOCTYPE html>

@@ -156,7 +156,8 @@ $router->post('/auth/logout', function () {
 // ==================== Onboarding ====================
 $router->get('/onboarding', function () {
     Auth::requireAuth(false);
-    render('auth/onboarding', ['title' => 'Set Up Your Business — Inventory Lite'], 'auth');
+    $plans = Database::fetchAll('SELECT * FROM saas_plans WHERE is_active = 1 ORDER BY price_monthly ASC');
+    render('auth/onboarding', ['title' => 'Choose Plan & Set Up Business — Inventory Lite', 'plans' => $plans], 'auth');
 });
 
 $router->post('/onboarding', function () {
@@ -170,8 +171,10 @@ $router->post('/onboarding', function () {
     $taxType = in_array($_POST['tax_registration_type'] ?? '', ['NONE', 'PAN', 'VAT'], true) ? $_POST['tax_registration_type'] : 'NONE';
     $pan = trim((string) ($_POST['pan_number'] ?? '')) ?: null;
     $currency = in_array($_POST['currency'] ?? '', ['NPR', 'USD', 'EUR', 'INR'], true) ? $_POST['currency'] : 'NPR';
+    $planId = (int) ($_POST['plan_id'] ?? 0);
+    $cycle = ($_POST['billing_cycle'] ?? 'monthly') === 'yearly' ? 'yearly' : 'monthly';
 
-    $bizId = Database::transaction(function () use ($name, $taxType, $pan, $currency) {
+    $bizId = Database::transaction(function () use ($name, $taxType, $pan, $currency, $planId, $cycle) {
         $id = Database::insert(
             'INSERT INTO businesses (name, owner_id, phone, address, tax_registration_type, pan_number, vat_number, currency)
              VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
@@ -179,11 +182,24 @@ $router->post('/onboarding', function () {
         );
         Database::insert('INSERT INTO business_members (business_id, user_id, role) VALUES (?, ?, ?)', [$id, Auth::userId(), 'owner']);
         Database::execute('UPDATE users SET active_business_id = ?, onboarding_completed = 1 WHERE id = ?', [$id, Auth::userId()]);
+
+        // Record chosen SaaS plan as a 14-day free trial subscription
+        $plan = $planId > 0
+            ? Database::fetchOne('SELECT * FROM saas_plans WHERE id = ? LIMIT 1', [$planId])
+            : Database::fetchOne('SELECT * FROM saas_plans WHERE is_active = 1 ORDER BY price_monthly ASC LIMIT 1');
+        if ($plan) {
+            $amt = $cycle === 'yearly' ? (float) $plan['price_yearly'] : (float) $plan['price_monthly'];
+            Database::insert(
+                'INSERT INTO saas_subscriptions (business_id, plan_id, billing_cycle, amount, status, starts_at, ends_at, notes)
+                 VALUES (?, ?, ?, ?, "trial", CURDATE(), DATE_ADD(CURDATE(), INTERVAL 14 DAY), ?)',
+                [$id, (int) $plan['id'], $cycle, $amt, '14-day trial started during onboarding']
+            );
+        }
         return $id;
     });
 
     Auth::switchBusiness($bizId);
-    flash('success', "Welcome to {$name}! Your workspace is ready.");
+    flash('success', "Welcome to {$name}! Your 14-day free trial workspace is ready.");
     redirect(url('/app/dashboard'));
 });
 
@@ -1689,6 +1705,102 @@ $router->post('/app/team/{id}/remove', function (array $params) {
     Database::execute('DELETE FROM business_members WHERE id = ? AND business_id = ? AND role != "owner"', [(int) $params['id'], Auth::businessId()]);
     flash('success', 'Member removed from workspace.');
     redirect(url('/app/team'));
+});
+
+// ==================== Admin Subscriptions, Leads, System Health & Exports ====================
+$router->get('/admin/subscriptions', function () {
+    Auth::requirePlatformAdmin();
+    $status = trim((string) ($_GET['status'] ?? ''));
+    $sql = 'SELECT s.*, b.name AS business_name, p.name AS plan_name
+            FROM saas_subscriptions s
+            INNER JOIN businesses b ON b.id = s.business_id
+            INNER JOIN saas_plans p ON p.id = s.plan_id';
+    $params = [];
+    if (in_array($status, ['active', 'trial', 'past_due', 'suspended', 'cancelled'], true)) {
+        $sql .= ' WHERE s.status = ?';
+        $params[] = $status;
+    }
+    $sql .= ' ORDER BY s.ends_at ASC, s.id DESC';
+    $subs = Database::fetchAll($sql, $params);
+    $counts = [
+        'active' => (int) (Database::fetchOne('SELECT COUNT(*) AS c FROM saas_subscriptions WHERE status = "active"')['c'] ?? 0),
+        'trial' => (int) (Database::fetchOne('SELECT COUNT(*) AS c FROM saas_subscriptions WHERE status = "trial"')['c'] ?? 0),
+        'expiring' => (int) (Database::fetchOne('SELECT COUNT(*) AS c FROM saas_subscriptions WHERE status IN ("active","trial") AND ends_at <= DATE_ADD(CURDATE(), INTERVAL 7 DAY)')['c'] ?? 0),
+        'problem' => (int) (Database::fetchOne('SELECT COUNT(*) AS c FROM saas_subscriptions WHERE status IN ("past_due","suspended")')['c'] ?? 0),
+    ];
+    render('admin/subscriptions', [
+        'title' => 'Subscriptions Tracker — Platform Admin',
+        'subs' => $subs,
+        'counts' => $counts,
+        'filterStatus' => $status,
+    ], 'admin');
+});
+
+$router->post('/admin/subscriptions/{id}/extend', function (array $params) {
+    Csrf::verifyOrAbort();
+    Auth::requirePlatformAdmin();
+    $days = max(1, min(730, (int) ($_POST['days'] ?? 30)));
+    Database::execute(
+        'UPDATE saas_subscriptions SET ends_at = DATE_ADD(GREATEST(ends_at, CURDATE()), INTERVAL ? DAY), status = "active" WHERE id = ?',
+        [$days, (int) $params['id']]
+    );
+    flash('success', "Subscription extended by {$days} days and marked active.");
+    redirect(url('/admin/subscriptions'));
+});
+
+$router->get('/admin/leads', function () {
+    Auth::requirePlatformAdmin();
+    $leads = Database::fetchAll('SELECT * FROM leads ORDER BY id DESC LIMIT 200');
+    render('admin/leads', ['title' => 'Leads & Inquiries — Platform Admin', 'leads' => $leads], 'admin');
+});
+
+$router->post('/admin/leads/{id}/delete', function (array $params) {
+    Csrf::verifyOrAbort();
+    Auth::requirePlatformAdmin();
+    Database::execute('DELETE FROM leads WHERE id = ?', [(int) $params['id']]);
+    flash('success', 'Lead deleted.');
+    redirect(url('/admin/leads'));
+});
+
+$router->get('/admin/settings', function () {
+    Auth::requirePlatformAdmin();
+    $tables = Database::fetchAll(
+        'SELECT table_name, table_rows, ROUND((data_length + index_length) / 1024, 1) AS size_kb
+         FROM information_schema.tables
+         WHERE table_schema = DATABASE()
+         ORDER BY table_name ASC'
+    );
+    $dbSizeMb = number_format(array_sum(array_map(fn($t) => (float) $t['size_kb'], $tables)) / 1024, 2);
+    $gmv = Database::fetchOne('SELECT COALESCE(SUM(total), 0) AS gmv, COUNT(*) AS cnt FROM sales WHERE status != "cancelled"');
+    render('admin/settings', [
+        'title' => 'System Health & Exports — Platform Admin',
+        'tables' => $tables,
+        'dbTables' => count($tables),
+        'dbSizeMb' => $dbSizeMb,
+        'totalGmv' => (float) ($gmv['gmv'] ?? 0),
+        'totalBills' => (int) ($gmv['cnt'] ?? 0),
+    ], 'admin');
+});
+
+$router->get('/admin/export/{type}', function (array $params) {
+    Auth::requirePlatformAdmin();
+    $type = $params['type'];
+    header('Content-Type: text/csv; charset=utf-8');
+    header('Content-Disposition: attachment; filename="admin-' . preg_replace('/[^a-z]/', '', $type) . '-' . date('Ymd') . '.csv"');
+    $out = fopen('php://output', 'w');
+    if ($type === 'users') {
+        fputcsv($out, ['ID', 'Name', 'Email', 'Phone', 'Status', 'Super Admin', 'Last Login', 'Created']);
+        foreach (Database::fetchAll('SELECT id, name, email, phone, account_status, is_super_admin, last_login_at, created_at FROM users ORDER BY id ASC') as $r) {
+            fputcsv($out, array_values($r));
+        }
+    } else {
+        fputcsv($out, ['ID', 'Business Name', 'Owner ID', 'Phone', 'Email', 'Address', 'Tax Type', 'PAN/VAT', 'Currency', 'Status', 'Created']);
+        foreach (Database::fetchAll('SELECT id, name, owner_id, phone, email, address, tax_registration_type, pan_number, currency, status, created_at FROM businesses ORDER BY id ASC') as $r) {
+            fputcsv($out, array_values($r));
+        }
+    }
+    fclose($out);
+    exit;
 });
 
 $router->dispatch($_SERVER['REQUEST_METHOD'] ?? 'GET', current_path());
