@@ -25,6 +25,7 @@ $navGroups = [
             ['label' => 'Quotations / Estimates', 'href' => '/app/quotations', 'icon' => 'file-spreadsheet', 'exact' => false],
             ['label' => t('sales_invoices'), 'href' => '/app/sales', 'icon' => 'receipt', 'exact' => true],
             ['label' => t('customers'), 'href' => '/app/customers', 'icon' => 'users', 'exact' => false],
+            ['label' => 'Party Ledger', 'href' => '/app/party-ledger', 'icon' => 'book-user', 'exact' => false],
             ['label' => t('udhaar'), 'href' => '/app/credit', 'icon' => 'wallet', 'exact' => false],
         ],
     ],
@@ -46,12 +47,23 @@ $navGroups = [
     [
         'label' => 'FINANCE',
         'items' => [
+            ['label' => 'Income & Expense', 'href' => '/app/income-expense', 'icon' => 'arrow-left-right', 'roles' => ['owner', 'admin', 'auditor']],
             ['label' => 'Vouchers & Cash/Bank', 'href' => '/app/vouchers', 'icon' => 'book-open', 'roles' => ['owner', 'admin', 'auditor']],
+            ['label' => 'Recurring', 'href' => '/app/recurring', 'icon' => 'repeat', 'roles' => ['owner', 'admin', 'auditor']],
+            ['label' => 'Payroll', 'href' => '/app/payroll', 'icon' => 'users-round', 'roles' => ['owner', 'admin', 'auditor']],
             ['label' => 'Other Income', 'href' => '/app/incomes', 'icon' => 'trending-up', 'roles' => ['owner', 'admin', 'auditor']],
             ['label' => t('expenses'), 'href' => '/app/expenses', 'icon' => 'banknote', 'roles' => ['owner', 'admin', 'auditor']],
             ['label' => t('tax_invoices'), 'href' => '/app/invoices', 'icon' => 'file-text', 'exact' => false],
             ['label' => t('assets'), 'href' => '/app/assets', 'icon' => 'monitor', 'roles' => ['owner', 'admin', 'auditor']],
-            ['label' => 'Financial Reports', 'href' => '/app/reports', 'icon' => 'bar-chart-3', 'roles' => ['owner', 'admin', 'auditor']],
+        ],
+    ],
+    [
+        'label' => 'OFFICE',
+        'items' => [
+            ['label' => 'Report Center', 'href' => '/app/reports', 'icon' => 'bar-chart-3', 'roles' => ['owner', 'admin', 'auditor']],
+            ['label' => 'Proposal Writer', 'href' => '/app/proposals', 'icon' => 'file-signature', 'roles' => ['owner', 'admin', 'staff']],
+            ['label' => 'Official Letterhead', 'href' => '/app/letterhead', 'icon' => 'mail', 'roles' => ['owner', 'admin', 'staff']],
+            ['label' => 'Memo & Notice', 'href' => '/app/memos', 'icon' => 'scroll-text', 'roles' => ['owner', 'admin', 'staff']],
         ],
     ],
     [

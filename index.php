@@ -1395,4 +1395,173 @@ $router->post('/admin/announcements/{id}/delete', function (array $params) {
     redirect(url('/admin/announcements'));
 });
 
+// ==================== Party Ledger, Income & Expense, Recurring, Payroll, Office Docs ====================
+$router->get('/app/party-ledger', function () {
+    Auth::requireAuth();
+    $bizId = Auth::businessId();
+    $customers = Database::fetchAll('SELECT * FROM customers WHERE business_id = ? ORDER BY total_due DESC, name ASC', [$bizId]);
+    $suppliers = Database::fetchAll('SELECT * FROM suppliers WHERE business_id = ? ORDER BY outstanding_payable DESC, name ASC', [$bizId]);
+    render('app/party_ledger', [
+        'title' => 'Party Ledger — Inventory Lite',
+        'customers' => $customers,
+        'suppliers' => $suppliers,
+        'totalReceivable' => array_sum(array_map(fn($c) => (float) $c['total_due'], $customers)),
+        'totalPayable' => array_sum(array_map(fn($s) => (float) $s['outstanding_payable'], $suppliers)),
+    ]);
+});
+
+$router->get('/app/income-expense', function () {
+    Auth::requireRole(['owner', 'admin', 'auditor']);
+    $bizId = Auth::businessId();
+    $incomes = Database::fetchAll('SELECT * FROM other_incomes WHERE business_id = ? ORDER BY income_date DESC LIMIT 50', [$bizId]);
+    $expenses = Database::fetchAll('SELECT * FROM expenses WHERE business_id = ? ORDER BY expense_date DESC LIMIT 50', [$bizId]);
+    render('app/income_expense', [
+        'title' => 'Income & Expense — Inventory Lite',
+        'incomes' => $incomes,
+        'expenses' => $expenses,
+        'totalIncome' => array_sum(array_map(fn($i) => (float) $i['amount'], $incomes)),
+        'totalExpenses' => array_sum(array_map(fn($e) => (float) $e['amount'], $expenses)),
+    ]);
+});
+
+$router->get('/app/recurring', function () {
+    Auth::requireRole(['owner', 'admin', 'auditor']);
+    $items = Database::fetchAll('SELECT * FROM recurring_transactions WHERE business_id = ? ORDER BY is_active DESC, next_run_date ASC', [Auth::businessId()]);
+    render('app/recurring', ['title' => 'Recurring Transactions — Inventory Lite', 'items' => $items]);
+});
+
+$router->post('/app/recurring', function () {
+    Csrf::verifyOrAbort();
+    Auth::requireRole(['owner', 'admin']);
+    $title = trim((string) ($_POST['title'] ?? ''));
+    $amt = (float) ($_POST['amount'] ?? 0);
+    if ($title !== '' && $amt > 0) {
+        Database::insert(
+            'INSERT INTO recurring_transactions (business_id, type, title, category, amount, frequency, next_run_date, payment_method, notes)
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)',
+            [Auth::businessId(), ($_POST['type'] ?? 'EXPENSE') === 'INCOME' ? 'INCOME' : 'EXPENSE', $title, trim((string) ($_POST['category'] ?? 'General')), $amt, $_POST['frequency'] ?? 'monthly', $_POST['next_run_date'] ?? date('Y-m-d'), $_POST['payment_method'] ?? 'bank_transfer', trim((string) ($_POST['notes'] ?? '')) ?: null]
+        );
+        flash('success', 'Recurring rule created.');
+    }
+    redirect(url('/app/recurring'));
+});
+
+$router->post('/app/recurring/{id}/toggle', function (array $params) {
+    Csrf::verifyOrAbort();
+    Auth::requireRole(['owner', 'admin']);
+    Database::execute('UPDATE recurring_transactions SET is_active = 1 - is_active WHERE id = ? AND business_id = ?', [(int) $params['id'], Auth::businessId()]);
+    redirect(url('/app/recurring'));
+});
+
+$router->post('/app/recurring/{id}/post', function (array $params) {
+    Csrf::verifyOrAbort();
+    Auth::requireRole(['owner', 'admin']);
+    $bizId = Auth::businessId();
+    $rec = Database::fetchOne('SELECT * FROM recurring_transactions WHERE id = ? AND business_id = ? LIMIT 1', [(int) $params['id'], $bizId]);
+    if ($rec) {
+        Database::transaction(function () use ($bizId, $rec) {
+            if ($rec['type'] === 'INCOME') {
+                Database::insert('INSERT INTO other_incomes (business_id, title, category, income_date, amount, payment_method, notes, created_by) VALUES (?, ?, ?, CURDATE(), ?, ?, ?, ?)', [$bizId, $rec['title'], $rec['category'], $rec['amount'], $rec['payment_method'], 'Recurring auto-post', Auth::userId()]);
+            } else {
+                Database::insert('INSERT INTO expenses (business_id, title, category, description, amount, expense_date, payment_method, created_by) VALUES (?, ?, ?, ?, ?, CURDATE(), ?, ?)', [$bizId, $rec['title'], $rec['category'], 'Recurring auto-post', $rec['amount'], $rec['payment_method'], Auth::userId()]);
+            }
+            $interval = match ($rec['frequency']) { 'weekly' => '+7 days', 'quarterly' => '+3 months', 'yearly' => '+1 year', default => '+1 month' };
+            $next = date('Y-m-d', strtotime($rec['next_run_date'] . ' ' . $interval));
+            Database::execute('UPDATE recurring_transactions SET last_run_date = CURDATE(), next_run_date = ? WHERE id = ? AND business_id = ?', [$next, $rec['id'], $bizId]);
+        });
+        flash('success', "Posted \"{$rec['title']}\" and advanced next due date.");
+    }
+    redirect(url('/app/recurring'));
+});
+
+$router->get('/app/payroll', function () {
+    Auth::requireRole(['owner', 'admin', 'auditor']);
+    $bizId = Auth::businessId();
+    $employees = Database::fetchAll('SELECT * FROM employees WHERE business_id = ? ORDER BY name ASC', [$bizId]);
+    $runs = Database::fetchAll('SELECT pr.*, e.name AS employee_name FROM payroll_runs pr INNER JOIN employees e ON e.id = pr.employee_id WHERE pr.business_id = ? ORDER BY pr.id DESC LIMIT 100', [$bizId]);
+    render('app/payroll', [
+        'title' => 'Payroll & Salaries — Inventory Lite',
+        'employees' => $employees,
+        'runs' => $runs,
+        'monthlyCommitment' => array_sum(array_map(fn($e) => (float) $e['basic_salary'] + (float) $e['allowance'], $employees)),
+        'totalPaid' => array_sum(array_map(fn($r) => (float) $r['net_salary'], $runs)),
+    ]);
+});
+
+$router->post('/app/payroll/employees', function () {
+    Csrf::verifyOrAbort();
+    Auth::requireRole(['owner', 'admin']);
+    $name = trim((string) ($_POST['name'] ?? ''));
+    if ($name !== '') {
+        Database::insert(
+            'INSERT INTO employees (business_id, name, designation, phone, pan_number, basic_salary, allowance, joined_date)
+             VALUES (?, ?, ?, ?, ?, ?, ?, CURDATE())',
+            [Auth::businessId(), $name, trim((string) ($_POST['designation'] ?? '')) ?: null, trim((string) ($_POST['phone'] ?? '')) ?: null, trim((string) ($_POST['pan_number'] ?? '')) ?: null, max(0, (float) ($_POST['basic_salary'] ?? 0)), max(0, (float) ($_POST['allowance'] ?? 0))]
+        );
+        flash('success', "Employee \"{$name}\" added.");
+    }
+    redirect(url('/app/payroll'));
+});
+
+$router->post('/app/payroll/run', function () {
+    Csrf::verifyOrAbort();
+    Auth::requireRole(['owner', 'admin']);
+    $bizId = Auth::businessId();
+    $emp = Database::fetchOne('SELECT * FROM employees WHERE id = ? AND business_id = ? LIMIT 1', [(int) ($_POST['employee_id'] ?? 0), $bizId]);
+    if ($emp) {
+        $basic = (float) $emp['basic_salary'];
+        $allow = (float) $emp['allowance'];
+        $tds = max(0, (float) ($_POST['tds_deduction'] ?? 0));
+        $other = max(0, (float) ($_POST['other_deduction'] ?? 0));
+        $net = max(0, round($basic + $allow - $tds - $other, 2));
+        $month = trim((string) ($_POST['payroll_month'] ?? 'Current Month'));
+        Database::insert(
+            'INSERT INTO payroll_runs (business_id, employee_id, payroll_month, basic_salary, allowance, tds_deduction, other_deduction, net_salary, status, paid_date, payment_method)
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?, "PAID", CURDATE(), ?)',
+            [$bizId, $emp['id'], $month, $basic, $allow, $tds, $other, $net, $_POST['payment_method'] ?? 'bank_transfer']
+        );
+        Database::insert(
+            'INSERT INTO expenses (business_id, title, category, description, amount, expense_date, payment_method, created_by)
+             VALUES (?, ?, "Salaries", ?, ?, CURDATE(), ?, ?)',
+            [$bizId, "Salary - {$emp['name']} ({$month})", 'Payroll disbursement', $net, $_POST['payment_method'] ?? 'bank_transfer', Auth::userId()]
+        );
+        flash('success', "Salary paid to {$emp['name']} and logged to Expenses.");
+    }
+    redirect(url('/app/payroll'));
+});
+
+// Office Documents: Proposal Writer, Official Letterhead, Memo & Notice
+$renderOfficeDocs = function (string $docType) {
+    Auth::requireAuth();
+    $docs = Database::fetchAll('SELECT * FROM office_documents WHERE business_id = ? AND doc_type = ? ORDER BY id DESC LIMIT 100', [Auth::businessId(), $docType]);
+    render('app/office_docs', ['title' => ucfirst(strtolower($docType)) . ' — Inventory Lite', 'docType' => $docType, 'docs' => $docs]);
+};
+$router->get('/app/proposals', fn() => $renderOfficeDocs('PROPOSAL'));
+$router->get('/app/letterhead', fn() => $renderOfficeDocs('LETTERHEAD'));
+$router->get('/app/memos', fn() => $renderOfficeDocs('MEMO'));
+
+$router->post('/app/documents', function () {
+    Csrf::verifyOrAbort();
+    Auth::requireAuth();
+    $docType = in_array($_POST['doc_type'] ?? '', ['PROPOSAL', 'LETTERHEAD', 'MEMO'], true) ? $_POST['doc_type'] : 'LETTERHEAD';
+    $id = Database::insert(
+        'INSERT INTO office_documents (business_id, doc_type, ref_number, doc_date, recipient, subject, body, signatory_name, signatory_title, created_by)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
+        [Auth::businessId(), $docType, trim((string) ($_POST['ref_number'] ?? '')) ?: null, $_POST['doc_date'] ?? date('Y-m-d'), trim((string) ($_POST['recipient'] ?? '')) ?: null, trim((string) ($_POST['subject'] ?? 'Untitled')), trim((string) ($_POST['body'] ?? '')), trim((string) ($_POST['signatory_name'] ?? '')) ?: null, trim((string) ($_POST['signatory_title'] ?? '')) ?: null, Auth::userId()]
+    );
+    flash('success', 'Document saved.');
+    redirect(url('/app/documents/' . $id . '/print'));
+});
+
+$router->get('/app/documents/{id}/print', function (array $params) {
+    Auth::requireAuth();
+    $doc = Database::fetchOne('SELECT * FROM office_documents WHERE id = ? AND business_id = ? LIMIT 1', [(int) $params['id'], Auth::businessId()]);
+    if (!$doc) {
+        http_response_code(404);
+        render('public/not_found', ['title' => 'Document Not Found']);
+        return;
+    }
+    render('app/office_doc_print', ['title' => $doc['subject'] . ' — Print', 'doc' => $doc]);
+});
+
 $router->dispatch($_SERVER['REQUEST_METHOD'] ?? 'GET', current_path());
