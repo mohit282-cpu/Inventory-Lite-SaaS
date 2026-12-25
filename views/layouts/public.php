@@ -1,0 +1,59 @@
+<?php
+$lang = \App\Core\I18n::locale();
+?>
+<!DOCTYPE html>
+<html lang="<?= e($lang) ?>">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><?= e($title ?? 'Inventory Lite — Simple Stock, Sales & Udhaar Management for Nepal') ?></title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Devanagari:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+  <link rel="stylesheet" href="<?= asset('css/app.css') ?>">
+</head>
+<body class="bg-white text-slate-900 min-h-screen flex flex-col">
+  <header class="border-b border-slate-200/80 bg-white/90 backdrop-blur sticky top-0 z-40">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
+      <a href="<?= url('/') ?>" class="flex items-center gap-2.5">
+        <div class="w-8 h-8 rounded-lg bg-blue-600 flex items-center justify-center text-white shadow-sm">
+          <i data-lucide="boxes" class="w-4 h-4"></i>
+        </div>
+        <span class="font-bold text-lg tracking-tight text-slate-900">Inventory Lite</span>
+      </a>
+      <nav class="hidden md:flex items-center gap-6 text-sm font-medium text-slate-600">
+        <a href="<?= url('/#features') ?>" class="hover:text-slate-900">Features</a>
+        <a href="<?= url('/#pricing') ?>" class="hover:text-slate-900">Pricing</a>
+        <a href="<?= url('/demo') ?>" class="hover:text-slate-900">Live Demo</a>
+      </nav>
+      <div class="flex items-center gap-2.5">
+        <a href="<?= url('/lang/' . ($lang === 'en' ? 'ne' : 'en')) ?>" class="btn btn-secondary btn-sm text-xs">
+          <?= $lang === 'en' ? 'नेपाली' : 'EN' ?>
+        </a>
+        <?php if (\App\Core\Auth::check()): ?>
+          <a href="<?= url('/app/dashboard') ?>" class="btn btn-primary btn-sm">Open App</a>
+        <?php else: ?>
+          <a href="<?= url('/auth/login') ?>" class="btn btn-secondary btn-sm">Sign In</a>
+          <a href="<?= url('/auth/signup') ?>" class="btn btn-primary btn-sm">Start Free</a>
+        <?php endif; ?>
+      </div>
+    </div>
+  </header>
+
+  <main class="flex-1">
+    <?= $content ?>
+  </main>
+
+  <footer class="border-t border-slate-200 bg-slate-50 py-10">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-sm text-slate-500">
+      <div>&copy; <?= date('Y') ?> Inventory Lite Nepal. Rebuilt with PHP 8 &amp; MySQL.</div>
+      <div class="flex items-center gap-5">
+        <a href="<?= url('/demo') ?>" class="hover:text-slate-900">Demo</a>
+        <a href="<?= url('/auth/login') ?>" class="hover:text-slate-900">Login</a>
+        <a href="<?= url('/auth/signup') ?>" class="hover:text-slate-900">Sign Up</a>
+      </div>
+    </div>
+  </footer>
+  <script src="<?= asset('js/app.js') ?>"></script>
+</body>
+</html>

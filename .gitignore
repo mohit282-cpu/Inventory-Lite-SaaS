@@ -1,0 +1,8 @@
+# Inventory Lite SaaS (PHP + MySQL)
+/config/local.php
+/storage/logs/*.log
+/storage/uploads/*
+!/storage/uploads/.gitkeep
+.env
+.DS_Store
+Thumbs.db

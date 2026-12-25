@@ -1,0 +1,239 @@
+<?php
+use App\Core\Auth;
+use App\Core\BsDate;
+use App\Core\I18n;
+$lang = I18n::locale();
+$user = Auth::user();
+$biz = Auth::business();
+$memberships = Auth::memberships();
+$role = Auth::role();
+$flashes = consume_flashes();
+
+$navGroups = [
+    [
+        'label' => 'WORKSPACE',
+        'items' => [
+            ['label' => t('dashboard'), 'href' => '/app/dashboard', 'icon' => 'layout-dashboard', 'exact' => false],
+        ],
+    ],
+    [
+        'label' => 'SALES',
+        'items' => [
+            ['label' => t('pos_terminal'), 'href' => '/app/sales/new', 'icon' => 'shopping-cart', 'exact' => true],
+            ['label' => 'Quotations / Estimates', 'href' => '/app/quotations', 'icon' => 'file-spreadsheet', 'exact' => false],
+            ['label' => t('sales_invoices'), 'href' => '/app/sales', 'icon' => 'receipt', 'exact' => true],
+            ['label' => t('customers'), 'href' => '/app/customers', 'icon' => 'users', 'exact' => false],
+            ['label' => t('udhaar'), 'href' => '/app/credit', 'icon' => 'wallet', 'exact' => false],
+        ],
+    ],
+    [
+        'label' => 'PURCHASING',
+        'items' => [
+            ['label' => t('purchases'), 'href' => '/app/purchases', 'icon' => 'shopping-bag', 'roles' => ['owner', 'admin', 'auditor']],
+            ['label' => t('suppliers'), 'href' => '/app/suppliers', 'icon' => 'truck', 'roles' => ['owner', 'admin', 'auditor']],
+        ],
+    ],
+    [
+        'label' => 'INVENTORY',
+        'items' => [
+            ['label' => t('products'), 'href' => '/app/products', 'icon' => 'package', 'exact' => false],
+            ['label' => t('categories'), 'href' => '/app/categories', 'icon' => 'folder-tree', 'exact' => false],
+            ['label' => t('stock_management'), 'href' => '/app/stock', 'icon' => 'boxes', 'exact' => false],
+        ],
+    ],
+    [
+        'label' => 'FINANCE',
+        'items' => [
+            ['label' => 'Vouchers & Cash/Bank', 'href' => '/app/vouchers', 'icon' => 'book-open', 'roles' => ['owner', 'admin', 'auditor']],
+            ['label' => 'Other Income', 'href' => '/app/incomes', 'icon' => 'trending-up', 'roles' => ['owner', 'admin', 'auditor']],
+            ['label' => t('expenses'), 'href' => '/app/expenses', 'icon' => 'banknote', 'roles' => ['owner', 'admin', 'auditor']],
+            ['label' => t('tax_invoices'), 'href' => '/app/invoices', 'icon' => 'file-text', 'exact' => false],
+            ['label' => t('assets'), 'href' => '/app/assets', 'icon' => 'monitor', 'roles' => ['owner', 'admin', 'auditor']],
+            ['label' => 'Financial Reports', 'href' => '/app/reports', 'icon' => 'bar-chart-3', 'roles' => ['owner', 'admin', 'auditor']],
+        ],
+    ],
+    [
+        'label' => 'ADMINISTRATION',
+        'items' => [
+            ['label' => t('audit_compliance'), 'href' => '/app/audit', 'icon' => 'shield-check', 'roles' => ['owner', 'admin', 'auditor']],
+            ['label' => t('settings'), 'href' => '/app/settings', 'icon' => 'settings', 'roles' => ['owner', 'admin']],
+        ],
+    ],
+];
+?>
+<!DOCTYPE html>
+<html lang="<?= e($lang) ?>">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><?= e($title ?? 'Inventory Lite') ?></title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Devanagari:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+  <link rel="stylesheet" href="<?= asset('css/app.css') ?>">
+</head>
+<body class="bg-slate-50 text-slate-900 min-h-screen flex">
+
+  <!-- Desktop Sidebar -->
+  <aside class="no-print hidden md:flex flex-col w-[260px] bg-white border-r border-slate-200/90 shrink-0 min-h-screen sticky top-0 h-screen">
+    <div class="h-14 px-4 flex items-center justify-between border-b border-slate-200/80 shrink-0">
+      <a href="<?= url('/app/dashboard') ?>" class="flex items-center gap-2.5">
+        <div class="w-8 h-8 rounded-lg bg-blue-600 flex items-center justify-center text-white font-bold shadow-sm">
+          <i data-lucide="boxes" class="w-4 h-4"></i>
+        </div>
+        <div class="leading-tight">
+          <div class="font-bold text-slate-900 text-sm tracking-tight">Inventory Lite</div>
+          <div class="text-[10px] font-medium text-blue-600 uppercase tracking-wider">Nepal SaaS · PHP</div>
+        </div>
+      </a>
+    </div>
+
+    <!-- Business Switcher -->
+    <div class="px-3 py-2.5 border-b border-slate-100 shrink-0">
+      <?php if (count($memberships) > 1): ?>
+        <form method="POST" action="<?= url('/app/switch-business') ?>">
+          <?= \App\Core\Csrf::field() ?>
+          <select name="business_id" onchange="this.form.submit()" class="input text-xs font-semibold py-1.5 bg-slate-50">
+            <?php foreach ($memberships as $m): ?>
+              <option value="<?= (int) $m['business_id'] ?>" <?= (int) $m['business_id'] === (int) ($biz['id'] ?? 0) ? 'selected' : '' ?>>
+                <?= e($m['name']) ?> (<?= e($m['role']) ?>)
+              </option>
+            <?php endforeach; ?>
+          </select>
+        </form>
+      <?php else: ?>
+        <div class="flex items-center gap-2.5 px-2.5 py-2 rounded-lg bg-slate-50 border border-slate-200/70">
+          <div class="w-7 h-7 rounded-md bg-blue-100 text-blue-700 flex items-center justify-center shrink-0">
+            <i data-lucide="building-2" class="w-3.5 h-3.5"></i>
+          </div>
+          <div class="min-w-0">
+            <div class="text-xs font-semibold text-slate-900 truncate"><?= e($biz['name'] ?? 'Business') ?></div>
+            <div class="text-[11px] text-slate-500 capitalize"><?= e($role) ?> · <?= e($biz['tax_registration_type'] ?? 'NONE') ?></div>
+          </div>
+        </div>
+      <?php endif; ?>
+    </div>
+
+    <!-- Nav Groups -->
+    <nav class="flex-1 overflow-y-auto px-3 py-3 space-y-4">
+      <?php foreach ($navGroups as $group): ?>
+        <div>
+          <div class="px-2.5 mb-1.5 text-[10px] font-semibold tracking-wider text-slate-400 uppercase"><?= e($group['label']) ?></div>
+          <div class="space-y-0.5">
+            <?php foreach ($group['items'] as $item): ?>
+              <?php if (isset($item['roles']) && !in_array($role, $item['roles'], true)) continue; ?>
+              <?php $active = is_active($item['href'], (bool) ($item['exact'] ?? false)); ?>
+              <a href="<?= url($item['href']) ?>"
+                 class="flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-[13px] font-medium transition-colors <?= $active ? 'bg-blue-50 text-blue-700' : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900' ?>">
+                <i data-lucide="<?= e($item['icon']) ?>" class="w-4 h-4 shrink-0 <?= $active ? 'text-blue-600' : 'text-slate-400' ?>"></i>
+                <span class="truncate"><?= e($item['label']) ?></span>
+              </a>
+            <?php endforeach; ?>
+          </div>
+        </div>
+      <?php endforeach; ?>
+    </nav>
+
+    <!-- User Footer -->
+    <div class="p-3 border-t border-slate-100 shrink-0">
+      <div class="flex items-center justify-between gap-2 px-2 py-1.5">
+        <div class="min-w-0">
+          <div class="text-xs font-semibold text-slate-800 truncate"><?= e($user['name'] ?? '') ?></div>
+          <div class="text-[11px] text-slate-500 truncate"><?= e($user['email'] ?? '') ?></div>
+        </div>
+        <form method="POST" action="<?= url('/auth/logout') ?>">
+          <?= \App\Core\Csrf::field() ?>
+          <button type="submit" title="<?= e(t('logout')) ?>" class="p-1.5 rounded-lg text-slate-400 hover:text-red-600 hover:bg-red-50 transition-colors">
+            <i data-lucide="log-out" class="w-4 h-4"></i>
+          </button>
+        </form>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Mobile Drawer -->
+  <div id="mobile-drawer" class="no-print hidden fixed inset-0 z-50 md:hidden">
+    <div class="absolute inset-0 bg-slate-900/40" data-drawer-toggle></div>
+    <div class="relative w-72 max-w-[85vw] bg-white h-full shadow-xl flex flex-col">
+      <div class="h-14 px-4 flex items-center justify-between border-b border-slate-200">
+        <span class="font-bold text-slate-900">Inventory Lite</span>
+        <button data-drawer-toggle class="p-1.5 rounded-lg text-slate-500 hover:bg-slate-100">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <nav class="flex-1 overflow-y-auto p-3 space-y-4">
+        <?php foreach ($navGroups as $group): ?>
+          <div>
+            <div class="px-2 mb-1 text-[10px] font-semibold tracking-wider text-slate-400 uppercase"><?= e($group['label']) ?></div>
+            <?php foreach ($group['items'] as $item): ?>
+              <?php if (isset($item['roles']) && !in_array($role, $item['roles'], true)) continue; ?>
+              <a href="<?= url($item['href']) ?>" class="flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-sm font-medium text-slate-700 hover:bg-slate-100">
+                <i data-lucide="<?= e($item['icon']) ?>" class="w-4 h-4 text-slate-400"></i>
+                <?= e($item['label']) ?>
+              </a>
+            <?php endforeach; ?>
+          </div>
+        <?php endforeach; ?>
+      </nav>
+    </div>
+  </div>
+
+  <!-- Main Content Area -->
+  <div class="flex-1 flex flex-col min-w-0">
+    <!-- Top Header -->
+    <header class="no-print h-14 bg-white border-b border-slate-200/80 px-4 md:px-6 flex items-center justify-between sticky top-0 z-30">
+      <div class="flex items-center gap-3 min-w-0">
+        <button data-drawer-toggle class="md:hidden p-1.5 rounded-lg text-slate-600 hover:bg-slate-100">
+          <i data-lucide="menu" class="w-5 h-5"></i>
+        </button>
+        <div class="hidden sm:flex items-center gap-2 text-xs text-slate-600 bg-slate-100 px-2.5 py-1 rounded-full">
+          <i data-lucide="calendar" class="w-3.5 h-3.5 text-blue-600"></i>
+          <span class="font-medium"><?= e(BsDate::format(null, 'medium')) ?> BS</span>
+          <span class="text-slate-400">·</span>
+          <span>FY <?= e(BsDate::currentFiscalYear()) ?></span>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2.5">
+        <a href="<?= url('/app/sales/new') ?>" class="btn btn-primary btn-sm">
+          <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+          <span class="hidden sm:inline"><?= e(t('new_sale')) ?></span>
+        </a>
+        <a href="<?= url('/lang/' . ($lang === 'en' ? 'ne' : 'en')) ?>" class="btn btn-secondary btn-sm text-xs font-semibold">
+          <?= $lang === 'en' ? 'नेपाली' : 'EN' ?>
+        </a>
+      </div>
+    </header>
+
+    <!-- Flash Notifications -->
+    <?php if (!empty($flashes)): ?>
+      <div class="no-print px-4 md:px-6 pt-4 space-y-2">
+        <?php foreach ($flashes as $f): ?>
+          <?php
+            $cls = match ($f['type'] ?? 'info') {
+                'success' => 'bg-green-50 border-green-200 text-green-800',
+                'error' => 'bg-red-50 border-red-200 text-red-800',
+                'warning' => 'bg-amber-50 border-amber-200 text-amber-800',
+                default => 'bg-blue-50 border-blue-200 text-blue-800',
+            };
+          ?>
+          <div class="flash-toast flex items-center justify-between gap-2 px-4 py-2.5 rounded-lg border text-sm font-medium <?= $cls ?>">
+            <span><?= e($f['message']) ?></span>
+            <button type="button" onclick="this.parentElement.remove()" class="opacity-60 hover:opacity-100">&times;</button>
+          </div>
+        <?php endforeach; ?>
+      </div>
+    <?php endif; ?>
+
+    <!-- Page Content -->
+    <main class="flex-1 p-4 md:p-6 max-w-[1440px] w-full mx-auto">
+      <?= $content ?>
+    </main>
+  </div>
+
+  <script src="<?= asset('js/app.js') ?>"></script>
+</body>
+</html>

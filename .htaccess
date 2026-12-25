@@ -1,0 +1,17 @@
+Options -Indexes
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # Block direct access to internal directories (without blocking /app/* routes)
+    RewriteRule ^(app/(Core|Services)|config|database|views|storage)(/|$) - [F,L]
+    RewriteRule ^app/.*\.php$ - [F,L]
+
+    # Allow existing static assets (css, js, images, fonts)
+    RewriteCond %{REQUEST_FILENAME} -f [OR]
+    RewriteCond %{REQUEST_FILENAME} -d
+    RewriteRule ^ - [L]
+
+    # Route everything else to index.php
+    RewriteRule ^ index.php [QSA,L]
+</IfModule>
