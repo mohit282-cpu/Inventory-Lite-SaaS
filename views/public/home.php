@@ -119,7 +119,7 @@ $img = fn(string $file) => asset('img/screenshots/' . $file) . '?v=4';
         </div>
         <div class="lg:col-span-8">
           <div class="rounded-lg border border-zinc-200 bg-zinc-50 overflow-hidden shadow-md shadow-zinc-950/5">
-            <img src="<?= e($img($file)) ?>" alt="<?= e($heading) ?>" class="w-full h-auto block">
+            <img src="<?= e($img($file)) ?>" alt="<?= e($heading) ?>" loading="lazy" decoding="async" class="w-full h-auto block">
           </div>
         </div>
       </div>

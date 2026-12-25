@@ -13,12 +13,14 @@ if ($config['app']['debug']) {
     error_reporting(0);
 }
 
-// Harden session cookies
+// Harden session cookies (HttpOnly, SameSite=Lax, Secure automatically under HTTPS)
 session_name($config['app']['session_name']);
+$isHttps = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') || (($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https');
 session_set_cookie_params([
     'lifetime' => $config['app']['session_lifetime'],
     'path' => '/',
     'httponly' => true,
+    'secure' => $isHttps,
     'samesite' => 'Lax',
 ]);
 if (session_status() === PHP_SESSION_NONE) {
@@ -41,10 +43,16 @@ spl_autoload_register(static function (string $class): void {
 require __DIR__ . '/app/Core/Helpers.php';
 
 use App\Core\Auth;
+use App\Core\Cache;
 use App\Core\Csrf;
 use App\Core\Database;
 use App\Core\I18n;
+use App\Core\ImageOptimizer;
+use App\Core\JobQueue;
+use App\Core\Logger;
+use App\Core\RateLimiter;
 use App\Core\Router;
+use App\Core\Tracing;
 use App\Services\ProductService;
 use App\Services\PurchaseService;
 use App\Services\ReportService;
@@ -52,6 +60,10 @@ use App\Services\SaleService;
 use App\Services\PlatformService;
 
 Database::configure($config['db']);
+Tracing::start();
+register_shutdown_function(static function (): void {
+    Tracing::finish(current_path());
+});
 
 // Baseline security headers
 header('X-Content-Type-Options: nosniff');
@@ -80,7 +92,16 @@ $router->get('/demo', function () {
 
 $router->get('/health', function () {
     Database::fetchOne('SELECT 1 AS ok');
-    json_response(['status' => 'ok', 'stack' => 'PHP + MySQL', 'php' => PHP_VERSION, 'time' => date('c')]);
+    json_response([
+        'status' => 'ok',
+        'stack' => 'PHP + MySQL',
+        'php' => PHP_VERSION,
+        'cache_driver' => Cache::driver(),
+        'p95_latency_ms' => Tracing::p95Ms(),
+        'queue_pending' => JobQueue::pendingCount(),
+        'trace_id' => Tracing::traceId(),
+        'time' => date('c'),
+    ]);
 });
 
 // ==================== Auth Routes ====================
@@ -92,6 +113,7 @@ $router->get('/auth/login', function () {
 $router->get('/sign-in', fn() => redirect(url('/auth/login')));
 
 $router->post('/auth/login', function () {
+    RateLimiter::enforce('auth_login', 15, 60);
     Csrf::verifyOrAbort();
     $email = (string) ($_POST['email'] ?? '');
     $pass = (string) ($_POST['password'] ?? '');
@@ -123,6 +145,7 @@ $router->get('/auth/signup', function () {
 $router->get('/sign-up', fn() => redirect(url('/auth/signup')));
 
 $router->post('/auth/signup', function () {
+    RateLimiter::enforce('auth_signup', 10, 60);
     Csrf::verifyOrAbort();
     $name = trim((string) ($_POST['name'] ?? ''));
     $email = strtolower(trim((string) ($_POST['email'] ?? '')));
@@ -141,7 +164,7 @@ $router->post('/auth/signup', function () {
 
     $userId = Database::insert(
         'INSERT INTO users (name, email, password_hash, phone) VALUES (?, ?, ?, ?)',
-        [$name, $email, password_hash($password, PASSWORD_DEFAULT), $phone]
+        [$name, $email, app_hash_password($password), $phone]
     );
     Auth::loginById($userId);
     redirect(url('/onboarding'));
@@ -216,7 +239,7 @@ $router->get('/app', fn() => redirect(url('/app/dashboard')));
 $router->get('/app/dashboard', function () {
     Auth::requireAuth();
     $bizId = Auth::businessId();
-    $metrics = ReportService::dashboardMetrics($bizId);
+    $metrics = Cache::remember("biz:{$bizId}:dashboard_metrics", 20, fn() => ReportService::dashboardMetrics($bizId));
     $lowStock = ProductService::listProducts($bizId, '', null, true, true);
     $recentSales = Database::fetchAll(
         'SELECT s.*, c.name AS customer_name FROM sales s
@@ -1607,9 +1630,9 @@ $router->post('/app/settings/branding', function () {
         mkdir($dir, 0755, true);
     }
     $bizId = Auth::businessId();
-    $filename = sprintf('biz%d_%s_%s.%s', $bizId, $kind, bin2hex(random_bytes(4)), $extMap[$mime]);
-    $dest = $dir . '/' . $filename;
-    if (!move_uploaded_file($file['tmp_name'], $dest)) {
+    $baseName = sprintf('biz%d_%s_%s', $bizId, $kind, bin2hex(random_bytes(4)));
+    $filename = ImageOptimizer::saveAsWebpIfSupported($file['tmp_name'], $dir, $baseName, $mime);
+    if ($filename === null) {
         flash('error', 'Could not save uploaded file.');
         redirect(url('/app/settings?tab=branding'));
     }

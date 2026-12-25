@@ -218,6 +218,27 @@ html[lang="ne"] body {
   background-size: 32px 32px;
 }
 
+/* Smooth View Transitions (progressive enhancement) */
+@view-transition {
+  navigation: auto;
+}
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 160ms;
+}
+
+/* Skeleton Loader Shimmer */
+.skeleton {
+  background: linear-gradient(90deg, #f4f4f5 25%, #e4e4e7 50%, #f4f4f5 75%);
+  background-size: 200% 100%;
+  animation: il-shimmer 1.3s ease-in-out infinite;
+  border-radius: 0.375rem;
+}
+@keyframes il-shimmer {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
 /* Print Styles (Tax Invoice / Thermal Receipt / Official Docs) */
 @media print {
   .no-print, aside, header, #mobile-drawer {

@@ -63,3 +63,34 @@ window.closeModal = function (id) {
   const m = document.getElementById(id);
   if (m) m.classList.remove('open');
 };
+
+// Reusable Debounce helper (prevents firing a request on every keystroke)
+window.debounce = function (fn, delay = 220) {
+  let t;
+  return (...args) => {
+    clearTimeout(t);
+    t = setTimeout(() => fn(...args), delay);
+  };
+};
+
+// Optimistic UI toast feedback
+window.toast = function (message, type = 'info') {
+  const cls = type === 'error' ? 'bg-red-50 border-red-200 text-red-800'
+    : type === 'success' ? 'bg-emerald-50 border-emerald-200 text-emerald-800'
+    : 'bg-zinc-900 border-zinc-900 text-white';
+  const el = document.createElement('div');
+  el.className = `flash-toast fixed bottom-4 right-4 z-[80] px-4 py-2.5 rounded-md border text-xs font-medium shadow-lg transition-opacity duration-300 ${cls}`;
+  el.textContent = message;
+  document.body.appendChild(el);
+  setTimeout(() => { el.style.opacity = '0'; setTimeout(() => el.remove(), 350); }, 3200);
+};
+
+// Auto-debounce inputs marked with data-debounce-search
+document.addEventListener('DOMContentLoaded', () => {
+  document.querySelectorAll('input[data-debounce-search]').forEach((inp) => {
+    const form = inp.closest('form');
+    if (form) {
+      inp.addEventListener('input', window.debounce(() => form.submit(), 350));
+    }
+  });
+});

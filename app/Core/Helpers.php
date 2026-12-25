@@ -173,3 +173,23 @@ function post_json(): array
     $decoded = json_decode($raw, true);
     return is_array($decoded) ? $decoded : [];
 }
+
+function app_hash_password(string $password): string
+{
+    $algo = defined('PASSWORD_ARGON2ID') ? PASSWORD_ARGON2ID : PASSWORD_DEFAULT;
+    return password_hash($password, $algo);
+}
+
+function paginate_meta(int $total, int $page = 1, int $perPage = 25): array
+{
+    $perPage = max(1, min(100, $perPage));
+    $pages = max(1, (int) ceil($total / $perPage));
+    $page = max(1, min($pages, $page));
+    return [
+        'total' => $total,
+        'page' => $page,
+        'per_page' => $perPage,
+        'pages' => $pages,
+        'offset' => ($page - 1) * $perPage,
+    ];
+}

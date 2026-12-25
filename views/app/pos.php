@@ -178,7 +178,7 @@ $cur = $biz['currency'] ?? 'NPR';
       card.style.display = (matchQ && matchCat) ? '' : 'none';
     });
   }
-  searchEl.addEventListener('input', filterProducts);
+  searchEl.addEventListener('input', window.debounce ? window.debounce(filterProducts, 160) : filterProducts);
   catEl.addEventListener('change', filterProducts);
 
   document.querySelectorAll('.pos-item').forEach((card) => {
