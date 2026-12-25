@@ -10,6 +10,12 @@ $lang = \App\Core\I18n::locale();
   <link rel="icon" href="<?= asset('favicon-32.png') ?>" sizes="32x32" type="image/png">
   <link rel="apple-touch-icon" href="<?= asset('apple-touch-icon.png') ?>">
   <title><?= e($title ?? 'Inventory Lite — Simple Stock, Sales & Udhaar Management for Nepal') ?></title>
+  <script>
+    // Never show the marketing landing page inside an installed PWA window
+    if (window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true) {
+      window.location.replace('<?= url('/app/dashboard') ?>');
+    }
+  </script>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Noto+Sans+Devanagari:wght@400;500;600;700&display=swap" rel="stylesheet">
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>

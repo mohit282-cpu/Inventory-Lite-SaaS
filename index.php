@@ -83,6 +83,9 @@ $router->get('/lang/{code}', function (array $params) {
 
 // ==================== Public Routes ====================
 $router->get('/', function () {
+    if (($_GET['source'] ?? '') === 'pwa') {
+        redirect(url(Auth::check() ? '/app/dashboard' : '/auth/login'));
+    }
     render('public/home', ['title' => 'Inventory Lite — Simple Stock, Sales & Udhaar Management for Nepal'], 'public');
 });
 

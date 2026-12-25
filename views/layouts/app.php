@@ -91,7 +91,12 @@ $navGroups = [
 <html lang="<?= e($lang) ?>">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <link rel="manifest" href="<?= url('/app-manifest.webmanifest') ?>">
+  <meta name="theme-color" content="#18181b">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Inventory Lite">
   <link rel="icon" href="<?= asset('favicon.svg') ?>" type="image/svg+xml">
   <link rel="icon" href="<?= asset('favicon-32.png') ?>" sizes="32x32" type="image/png">
   <link rel="apple-touch-icon" href="<?= asset('apple-touch-icon.png') ?>">
@@ -229,7 +234,12 @@ $navGroups = [
         </div>
       </div>
 
-      <div class="flex items-center gap-2.5">
+      <div class="flex items-center gap-2">
+        <span id="offlineBadge" class="hidden badge badge-amber text-xs">Offline</span>
+        <button type="button" id="pwaInstallBtn" class="hidden btn btn-secondary btn-sm text-xs">
+          <i data-lucide="download" class="w-3.5 h-3.5"></i>
+          <span class="hidden sm:inline">Install App</span>
+        </button>
         <?php if ($isPlatformAdmin && !$impersonating): ?>
           <a href="<?= url('/admin/dashboard') ?>" class="btn btn-secondary btn-sm text-xs font-semibold">
             <i data-lucide="shield-check" class="w-3.5 h-3.5"></i>
@@ -292,7 +302,7 @@ $navGroups = [
     <?php endif; ?>
 
     <!-- Page Content -->
-    <main class="flex-1 p-4 md:p-6 max-w-[1440px] w-full mx-auto">
+    <main class="flex-1 p-4 md:p-6 pb-24 md:pb-6 max-w-[1440px] w-full mx-auto">
       <?php if ($impersonating): ?>
         <div class="mb-4 rounded-lg bg-amber-50 border border-amber-300 px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-sm">
           <div class="flex items-center gap-2 text-amber-900">
@@ -310,6 +320,57 @@ $navGroups = [
     </main>
   </div>
 
+  <!-- Mobile Bottom Navigation Bar (PWA Thumb Navigation) -->
+  <nav aria-label="Mobile Navigation" class="no-print md:hidden fixed bottom-0 inset-x-0 z-40 bg-white border-t border-zinc-200 grid grid-cols-5 h-16 pb-[env(safe-area-inset-bottom)]">
+    <?php
+      $mNav = [
+          ['/app/dashboard', 'layout-dashboard', t('dashboard'), false],
+          ['/app/sales/new', 'shopping-cart', 'POS', true],
+          ['/app/sales', 'receipt', 'Sales', true],
+          ['/app/credit', 'wallet', 'Udhaar', false],
+      ];
+      foreach ($mNav as [$href, $ic, $lbl, $exact]):
+        $act = is_active($href, $exact);
+    ?>
+      <a href="<?= url($href) ?>" class="flex flex-col items-center justify-center gap-0.5 text-[11px] font-medium <?= $act ? 'text-zinc-950 font-semibold' : 'text-zinc-500' ?>">
+        <i data-lucide="<?= e($ic) ?>" class="w-5 h-5 <?= $act ? 'text-zinc-950' : 'text-zinc-400' ?>"></i>
+        <span class="truncate max-w-[68px]"><?= e($lbl) ?></span>
+      </a>
+    <?php endforeach; ?>
+    <button type="button" data-drawer-toggle class="flex flex-col items-center justify-center gap-0.5 text-[11px] font-medium text-zinc-500">
+      <i data-lucide="menu" class="w-5 h-5 text-zinc-400"></i>
+      <span>Menu</span>
+    </button>
+  </nav>
+
   <script src="<?= asset('js/app.js') ?>"></script>
+  <script>
+  (() => {
+    // Register Service Worker strictly for /app/* scope (landing page is NOT a PWA)
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('<?= url('/app-sw.js') ?>', { scope: '<?= url('/app/') ?>' }).catch(() => {});
+    }
+    const offBadge = document.getElementById('offlineBadge');
+    const syncOnline = () => { if (offBadge) offBadge.classList.toggle('hidden', navigator.onLine); };
+    window.addEventListener('online', syncOnline);
+    window.addEventListener('offline', syncOnline);
+    syncOnline();
+
+    let deferredPrompt = null;
+    const installBtn = document.getElementById('pwaInstallBtn');
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      if (installBtn) installBtn.classList.remove('hidden');
+    });
+    installBtn?.addEventListener('click', async () => {
+      if (!deferredPrompt) return;
+      deferredPrompt.prompt();
+      await deferredPrompt.userChoice;
+      deferredPrompt = null;
+      installBtn.classList.add('hidden');
+    });
+  })();
+  </script>
 </body>
 </html>

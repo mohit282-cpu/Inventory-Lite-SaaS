@@ -1,0 +1,32 @@
+{
+  "name": "Inventory Lite — Nepal POS & Accounting",
+  "short_name": "Inventory Lite",
+  "description": "Fast POS billing, stock control, Udhaar khata, vouchers & VAT accounting for Nepal.",
+  "start_url": "/Inventory-Lite-SaaS/app/dashboard?source=pwa",
+  "scope": "/Inventory-Lite-SaaS/app/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#fafafa",
+  "theme_color": "#18181b",
+  "categories": ["business", "finance", "productivity"],
+  "icons": [
+    {
+      "src": "/Inventory-Lite-SaaS/assets/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/Inventory-Lite-SaaS/assets/apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/Inventory-Lite-SaaS/assets/favicon-32.png",
+      "sizes": "32x32",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
